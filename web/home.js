@@ -52,7 +52,7 @@ function renderProfile(data){
  profile=data;const p=data.profile;set('my42-name',p?.name||data.login||'Your 42 profile');set('my42-login',data.login?'@'+data.login+(p?.campuses?.length?' · '+p.campuses.join(', '):''):'Campus identity unavailable');
  set('my42-profile-status',data.message||data.project_message||'');
  if(data.login){$('my42-intra-link').href='https://profile.intra.42.fr/users/'+encodeURIComponent(data.login)}
- if(data.login)window.my42Avatar.render($('my42-avatar'),data.login,data.avatar_urls||p?.avatar_urls||[p?.avatar]);
+ if(data.login)window.my42Avatar.render($('my42-avatar'),data.login,data.avatar_urls||p?.avatar_urls||[p?.avatar],data.avatar_local);
  const courses=(p?.cursus||[]).filter(x=>Number.isInteger(x.id));const previous=course?.id;
  select.replaceChildren(...courses.map(x=>new Option((x.grade?x.grade+' at ':'')+(x.name||'Cursus'),String(x.id))));
  course=courses.find(x=>x.id===previous)||courses.find(x=>/42cursus/i.test(x.name||''))||courses.find(x=>!x.end_at)||courses[0]||null;

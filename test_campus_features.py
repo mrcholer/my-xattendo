@@ -4,6 +4,15 @@ from unittest.mock import patch
 import campus_features as campus
 
 class CampusFeatureTests(unittest.TestCase):
+    def setUp(self):
+        from tempfile import TemporaryDirectory
+        import os
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        env = patch.dict(os.environ, {'XDG_DATA_HOME': directory.name, 'XDG_CONFIG_HOME': directory.name})
+        env.start()
+        self.addCleanup(env.stop)
+
     def test_profile_allowlist(self):
         result = campus.sanitize_profile({'login':'student','email':'private@example.test',
             'wallet':10,'projects_users':[{'project':{'name':'Libft'},'validated?':True}]}, 'student')
@@ -104,3 +113,19 @@ class CampusFeatureTests(unittest.TestCase):
             self.assertEqual(campus.avatar_data('student'),image)
             self.assertEqual(campus.profile_data()['avatar_urls'],[url])
             get.assert_not_called()
+
+    def test_local_photo_survives_cdn_failure_and_is_private(self):
+        body = b'\xff\xd8\xfftest'
+        with patch.object(campus,'current_login',return_value='student'), patch.object(campus,'token') as token:
+            self.assertTrue(campus.change_avatar(body)['uploaded'])
+            self.assertEqual(campus.avatar_file('student','uploaded').stat().st_mode & 0o777,0o600)
+            self.assertEqual(campus.avatar_data('student'),('image/jpeg',body))
+            self.assertIsNone(campus.read_avatar_file('other','uploaded'))
+            token.assert_not_called()
+            self.assertFalse(campus.change_avatar()['uploaded'])
+
+    def test_downloaded_photo_survives_token_expiry(self):
+        body = b'\xff\xd8\xfftest'
+        campus.remember_avatar('student',('image/jpeg',body))
+        with patch.object(campus,'current_login',return_value='student'), patch.object(campus,'token',return_value=None):
+            self.assertEqual(campus.avatar_data('student'),('image/jpeg',body))

@@ -7,6 +7,7 @@ from pathlib import Path
 import stat
 import hashlib
 import threading
+import tempfile
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
@@ -201,6 +202,75 @@ def image_type(body):
     return None
 
 
+def avatar_file(login, kind):
+    """Persistent user data, independent of the checkout and current directory."""
+    root = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+    return root / 'my-42' / 'avatars' / (hashlib.sha256(login.encode()).hexdigest() + '-' + kind + '.image')
+
+
+def read_avatar_file(login, kind):
+    try:
+        fd = os.open(avatar_file(login, kind), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                return None
+            body = stream.read(AVATAR_LIMIT + 1)
+    except OSError:
+        return None
+    mime = image_type(body)
+    return (mime, body) if mime and len(body) <= AVATAR_LIMIT else None
+
+
+def write_avatar_file(login, kind, body):
+    if not body or len(body) > AVATAR_LIMIT or not image_type(body):
+        raise APIError('Choose a JPEG, PNG, WebP or GIF image up to 5 MB.')
+    target = avatar_file(login, kind)
+    try:
+        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(prefix='.avatar-', dir=target.parent)
+        try:
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(body)
+            os.replace(name, target)
+        finally:
+            if os.path.exists(name):
+                os.unlink(name)
+    except OSError:
+        raise APIError('Unable to save the profile photo in your home data directory.') from None
+
+
+def avatar_status(login=None):
+    login = login or current_login()
+    if not login:
+        raise APIError('Sign in to your campus account first.')
+    return {'login': login, 'uploaded': read_avatar_file(login, 'uploaded') is not None,
+            'cached': read_avatar_file(login, 'cached') is not None}
+
+
+def change_avatar(body=None):
+    login = current_login()
+    if not login:
+        raise APIError('Sign in to your campus account first.')
+    with _AVATAR_LOCK:
+        if body is not None:
+            write_avatar_file(login, 'uploaded', body)
+        else:
+            try:
+                avatar_file(login, 'uploaded').unlink(missing_ok=True)
+            except OSError:
+                raise APIError('Unable to remove the local profile photo.') from None
+    return avatar_status(login)
+
+
+def remember_avatar(login, result):
+    try:
+        write_avatar_file(login, 'cached', result[1])
+    except APIError:
+        pass
+    return result
+
+
 def download_avatar(url):
     if not allowed_avatar_url(url):
         raise APIError('Untrusted avatar URL refused.')
@@ -216,6 +286,8 @@ def download_avatar(url):
         if not mime:
             raise APIError('The avatar server did not return a supported image.')
         return mime, body
+    except HTTPError as error:
+        raise APIError(f'42 CDN returned HTTP {error.code}.') from None
     except (URLError, OSError, ValueError) as error:
         if isinstance(error, APIError):
             raise
@@ -228,40 +300,46 @@ def avatar_data(expected_login):
     login = current_login()
     if not login or login != expected_login:
         raise APIError('Avatar account is not the active campus account.')
+    local = read_avatar_file(login, 'uploaded')
+    if local:
+        return local
+    cached = read_avatar_file(login, 'cached')
     override = avatar_override(login)
-    access = None
     try:
         access = token()
     except APIError:
-        if not override:
-            raise
+        access = None
     if not access and not override:
-        raise APIError('Connect your 42 API application or configure a local avatar URL.')
+        if cached:
+            return cached
+        raise APIError('Connect the 42 API or save your profile photo in Settings.')
     key = (login, hashlib.sha256((access or '').encode()).digest(), override)
     with _AVATAR_LOCK:
         if _AVATAR_CACHE and _AVATAR_CACHE[0] == key and _AVATAR_CACHE[1] > time.monotonic():
             return _AVATAR_CACHE[2]
+        failures = []
         urls = [override] if override else []
-        if override:
-            try:
-                result = download_avatar(override)
-                _AVATAR_CACHE = (key, time.monotonic() + AVATAR_TTL, result)
-                return result
-            except APIError:
-                urls = []
         if access:
-            raw = api_get('users/' + quote(login, safe=''), access)
-            if not isinstance(raw, dict) or raw.get('login') != login:
-                raise APIError('42 API avatar profile does not match the active account.')
-            urls.extend(url for url in avatar_candidates(raw) if url != override)
+            try:
+                raw = api_get('users/' + quote(login, safe=''), access)
+                if not isinstance(raw, dict) or raw.get('login') != login:
+                    raise APIError('42 API avatar profile does not match the active account.')
+                urls.extend(url for url in avatar_candidates(raw) if url != override)
+            except APIError as error:
+                failures.append(str(error))
         for url in urls:
             try:
                 result = download_avatar(url)
-            except APIError:
+            except APIError as error:
+                failures.append(str(error))
                 continue
             _AVATAR_CACHE = (key, time.monotonic() + AVATAR_TTL, result)
-            return result
-        raise APIError('No available 42 profile image.')
+            return remember_avatar(login, result)
+        if cached:
+            return cached
+        if any('HTTP 403' in error for error in failures):
+            raise APIError('42 CDN returned HTTP 403. Save your own photo in Settings → Profile photo.')
+        raise APIError('No available 42 profile image. Save your photo in Settings.')
 
 
 def sanitize_profile(raw, login):
@@ -286,6 +364,7 @@ def profile_data():
         return data
     override = avatar_override(login)
     data['avatar_urls'] = [override] if override else []
+    data['avatar_local'] = avatar_status(login)
     try:
         access = token()
         if access:

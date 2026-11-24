@@ -124,6 +124,8 @@ The server uses the client-credentials flow, stores the application credentials 
 
 ### Avatar troubleshooting
 
+Profile images downloaded successfully by the backend are cached persistently in `$XDG_DATA_HOME/my-42/avatars/` (default `~/.local/share/my-42/avatars/`), independently of the project checkout in goinfre. If the CDN returns HTTP 403, open **Settings → Profile photo**, choose your own saved image, and click **Save photo**. This account-specific override takes priority over automatic retrieval and is saved with mode 600. Use **Use automatic photo** to remove the override. No images are committed to Git.
+
 My 42 tries image URLs returned by the 42 API directly in the browser (without sending credentials), then tries the local image endpoint. If the API does not return the correct image, create a private `$XDG_CONFIG_HOME/xattendo/avatar.json` (default `~/.config/xattendo/avatar.json`) with mode 600 and this format:
 
 ```json

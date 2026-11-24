@@ -7,11 +7,12 @@ function allowed(value) {
     return u.protocol === 'https:' && hosts.has(u.hostname) && (!u.port || u.port === '443') && !u.username && !u.password && !u.hash;
   } catch (_) { return false; }
 }
-function render(container, login, sources = []) {
+function render(container, login, sources = [], local = null) {
   if (!container || typeof login !== 'string' || !login) return;
   const initials = login.slice(0, 2).toUpperCase();
   const direct = Array.isArray(sources) ? sources.filter(allowed) : [];
-  const urls = [...new Set(direct), '/api/intra/avatar?login=' + encodeURIComponent(login)];
+  const endpoint = '/api/intra/avatar?login=' + encodeURIComponent(login);
+  const urls = local?.uploaded || local?.cached ? [endpoint,...new Set(direct)] : [endpoint,...new Set(direct)];
   const key = JSON.stringify([login,urls]);
   if (container.dataset.avatarKey === key && container.querySelector('img')) return;
   container.dataset.avatarKey = key;
@@ -30,7 +31,7 @@ function render(container, login, sources = []) {
     if (index >= urls.length) {
       container.textContent = initials;
       container.dataset.avatarState = 'unavailable';
-      container.title = 'Profile image unavailable. Check the 42 CDN or configure an avatar URL.';
+      container.title = 'Profile image unavailable. Save your own profile photo in Settings.';
       return;
     }
     image.src = urls[index++];

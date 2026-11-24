@@ -21,6 +21,27 @@ $('intra-test').onclick=()=>action('test');
 $('intra-disconnect').onclick=()=>{if(confirm('Remove the saved 42 API application credentials from this workstation? Manual token files are not removed.'))action('disconnect')};
 function nav(){const active=!main.hidden&&main.dataset.view==='settings';if(active&&!settingsActive&&!busy)action();if(!active&&settingsActive){uid.value='';secret.value=''}settingsActive=active;}
 new MutationObserver(nav).observe(main,{attributes:true,attributeFilter:['data-view','hidden']});nav();
+const photo=$('avatar-file'),upload=$('avatar-upload'),remove=$('avatar-remove'),photoStatus=$('avatar-status');
+if(photo&&upload&&remove&&photoStatus){
+ let busyPhoto=false;
+ async function changePhoto(reset){
+  if(busyPhoto)return;
+  const file=photo.files?.[0];
+  if(!reset&&(!file||file.size>5*1024*1024)){photoStatus.textContent='Choose an image up to 5 MB.';return;}
+  busyPhoto=true;photo.disabled=upload.disabled=remove.disabled=true;
+  photoStatus.textContent=reset?'Removing local override…':'Saving photo in your home directory…';
+  try{
+   const options={method:'POST',cache:'no-store',signal:AbortSignal.timeout(30000)};
+   if(!reset){options.headers={'Content-Type':file.type||'application/octet-stream'};options.body=file;}
+   const res=await fetch('/api/intra/avatar'+(reset?'/remove':''),options);
+   const data=await res.json();if(!res.ok)throw Error(data.error||'Photo update failed.');
+   photo.value='';photoStatus.textContent=reset?'Automatic photo restored.':'Photo saved privately. Open Overview to see it.';
+   api.notify(photoStatus.textContent);
+  }catch(e){photoStatus.textContent=e.message;}
+  finally{busyPhoto=false;photo.disabled=upload.disabled=remove.disabled=false;}
+ }
+ upload.onclick=()=>changePhoto(false);remove.onclick=()=>changePhoto(true);
+}
 function node(tag,cls){const n=document.createElement(tag);n.className=cls;return n}
 function line(w,h=12){const n=node('span','skeleton');n.style.setProperty('--w',w);n.style.height=h+'px';return n}
 function skeleton(kind){const root=node('div','v73-skeleton');root.setAttribute('aria-hidden','true');const metrics=node('div','v73-skeleton-metrics');const count=kind==='profile'?4:kind==='insights'?3:kind==='focus'?3:kind==='calendar'?0:4;for(let i=0;i<count;i++){const card=node('div','v73-skeleton-metric');card.append(line('65%'),line('45%',27));metrics.append(card)}if(count)root.append(metrics);

@@ -97,3 +97,5 @@
 .my42-avatar,.v7-avatar{position:relative;overflow:hidden}
 .my42-avatar img,.v7-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .my42-avatar img[hidden],.v7-avatar img[hidden]{display:none!important}
+
+#avatar-settings{margin-bottom:16px}#avatar-settings label{display:block;font-size:12px;margin:12px 0 6px}#avatar-file{display:block;max-width:100%;font:inherit;color:var(--secondary)}#avatar-file::file-selector-button{padding:8px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink);margin-right:10px;cursor:pointer}#avatar-settings .v6-actions{margin-top:12px}

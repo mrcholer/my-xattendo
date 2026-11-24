@@ -174,7 +174,33 @@ class Handler(SimpleHTTPRequestHandler):
         except intra_credentials.CredentialError as error:
             self.send_json({'error': str(error)}, 400)
 
+    def avatar_post(self):
+        if not self.intra_local(post=True):
+            self.send_json({'error': 'Open My 42 on localhost to change your photo.'}, 403)
+            return
+        try:
+            if self.path == '/api/intra/avatar/remove':
+                result = campus_features.change_avatar()
+            else:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= campus_features.AVATAR_LIMIT:
+                    raise ValueError('Choose an image up to 5 MB.')
+                if self.headers.get_content_type() not in ('image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/octet-stream'):
+                    raise ValueError('Choose a JPEG, PNG, WebP or GIF image.')
+                body = self.rfile.read(length)
+                if len(body) != length:
+                    raise ValueError('Incomplete upload.')
+                result = campus_features.change_avatar(body)
+            self.send_json(result)
+        except ValueError as error:
+            self.send_json({'error': str(error)}, 400)
+        except OSError:
+            self.send_json({'error': 'Unable to save or remove the profile photo.'}, 500)
+
     def do_POST(self):
+        if self.path in ('/api/intra/avatar', '/api/intra/avatar/remove'):
+            self.avatar_post()
+            return
         if self.path == '/api/intra/config':
             self.intra_config_post()
             return
@@ -253,6 +279,14 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 self.send_json(intra_credentials.status())
             except intra_credentials.CredentialError as error:
+                self.send_json({'error': str(error)}, 400)
+        elif url.path == '/api/intra/avatar/status':
+            if not self.intra_local():
+                self.send_json({'error': 'Open My 42 on localhost.'}, 403)
+                return
+            try:
+                self.send_json(campus_features.avatar_status())
+            except campus_features.APIError as error:
                 self.send_json({'error': str(error)}, 400)
         elif url.path == '/api/intra/avatar':
             if not self.intra_local():
