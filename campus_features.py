@@ -96,6 +96,9 @@ def sanitize_projects(rows):
         result.append({'id': number(row.get('id')), 'name': string(project['name']),
                        'slug': string(project.get('slug')), 'project_id': number(project.get('id')), 'status': string(row.get('status')),
                        'mark': number(row.get('final_mark')),
+                       'marked_at': string(row.get('marked_at')),
+                       'created_at': string(row.get('created_at')),
+                       'updated_at': string(row.get('updated_at')),
                        'validated': validation if type(validation) is bool else None,
                        'cursus_ids': [n for n in row.get('cursus_ids', []) if type(n) is int]
                        if isinstance(row.get('cursus_ids'), list) else []})
@@ -383,6 +386,28 @@ def profile_data():
     except APIError as error:
         data['message'] = str(error)
     return data
+
+def evaluation_data():
+    login = current_login()
+    access = token()
+    if not login or not access:
+        raise APIError('Connect your 42 API application to view evaluations.')
+    batch = api_get('users/' + quote(login, safe='') + '/scale_teams/as_corrected', access,
+                    {'page[size]': 15, 'page[number]': 1})
+    if not isinstance(batch, list):
+        raise APIError('Unexpected evaluation response.')
+    rows = []
+    for item in objects(batch):
+        team = item.get('team')
+        team = team if isinstance(team, dict) else {}
+        rows.append({'id': number(item.get('id')),
+                     'project_id': number(team.get('project_id')),
+                     'team_name': string(team.get('name')),
+                     'begin_at': string(item.get('begin_at')),
+                     'filled_at': string(item.get('filled_at')),
+                     'mark': number(item.get('final_mark'))})
+    return {'login': login, 'evaluations': rows, 'complete': len(batch) < 15}
+
 
 def project_availability(project, cursus_id, campus_ids, now=None):
     """Session registration flags are not a personal prerequisite check."""

@@ -1,6 +1,6 @@
 (() => {
   const main = document.getElementById('overview');
-  const links = [...document.querySelectorAll('#sidebar .nav[data-view]')];
+  const links = [...document.querySelectorAll('#sidebar .nav[data-view], .my42-topnav [data-view]')];
   const pages = {
  profile:["Projects","Your academic progress, registrations and Piscines.","Projects"],
  sessions:["Session activity","Review location intervals and screen locks.","Daily timeline"],
@@ -38,7 +38,7 @@
     subnav.replaceChildren();subnav.hidden=!group;
     if(group)for(const id of group){const a=document.createElement('a');a.href='#/'+id;a.textContent=({attendance:'Daily attendance',focus:'Focus',analytics:'Analytics',calendar:'Calendar',reports:'Reports',insights:'Forecast',sessions:'Sessions',history:'Lock history',settings:'Preferences',notifications:'Notifications',customize:'Appearance',system:'Diagnostics'})[id];if(id===view)a.setAttribute('aria-current','page');subnav.append(a)}
     for (const link of links) {
-      const groups={history:'sessions',calendar:'analytics',reports:'analytics',insights:'analytics',notifications:'settings',customize:'settings',system:'settings',focus:'attendance'};
+      const groups={history:link.closest('.my42-topnav')?'attendance':'sessions',sessions:link.closest('.my42-topnav')?'attendance':'sessions',calendar:'analytics',reports:'analytics',insights:'analytics',notifications:'settings',customize:'settings',system:'settings',focus:'attendance'};
       const active = link.dataset.view === (groups[view]||view);
       link.classList.toggle('active', active);
       if (active) link.setAttribute('aria-current', 'page');

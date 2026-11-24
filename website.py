@@ -110,12 +110,14 @@ def live_rpc(method, params):
         return session_status()
     if method == 'health':
         return {'pid': os.getpid()}
-    if method not in ('dashboard', 'profile', 'catalog', 'sessions'):
+    if method not in ('dashboard', 'profile', 'catalog', 'sessions', 'evaluations'):
         raise ValueError('Unknown live request.')
     if session_status()['active'] is not True:
         raise ValueError('Sign in to both campus services first.')
     if method == 'profile':
         return campus_features.profile_data()
+    if method == 'evaluations':
+        return campus_features.evaluation_data()
     if method == 'catalog':
         cursus = params.get('cursus')
         if type(cursus) is not int or not 0 < cursus < 10**9:
@@ -386,7 +388,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({'error': 'Choose a valid past or current date.'}, 400)
                 return
             self.send_json(session_details(day))
-        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css'):
+        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css', '/components/projects.js', '/components/activity.js', '/components/topnav.js', '/components/workspace.css'):
             super().do_GET()
         else:
             self.send_error(404)
