@@ -1,114 +1,125 @@
+<div align="center">
+
 # My 42 · Xattendo
 
-A local attendance dashboard for 1337 students, with a modern purple and charcoal interface, attendance analytics, goal planning, and screen-lock history.
+**Your 42 campus profile, attendance and projects — in one local dashboard.**
 
-This fork builds on [Mohamed Nasih's original Attendo project](https://github.com/mohamednasih/attendo).
+![Version](https://img.shields.io/badge/version-V9-a99bf5)
+![Platform](https://img.shields.io/badge/platform-Linux-33353d)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
+![Frontend](https://img.shields.io/badge/frontend-Vanilla%20JS-F7DF1E)
 
-## V8 overview
+[Features](#features) · [Installation](#installation) · [42 API setup](#connect-the-42-api) · [Architecture](#architecture) · [Troubleshooting](#troubleshooting)
 
-The new profile-first dashboard combines real Intra academic details with Attendo synchronization, net attendance, period progress, projects, available registrations, Python Piscine and shortcuts. Existing attendance tools remain below the overview cards. Availability and grades are never invented. The screenshots below illustrate the earlier dashboard, not a live V8 capture.
+</div>
 
-## Screenshots
+My 42 is a local campus companion for 1337 students, built on the original [Attendo project by Mohamed Nasih](https://github.com/mohamednasih/attendo). It combines Attendo records, 42 Intra academic information and observed workstation locks in an Intra-inspired interface.
 
-The following previews use fictional attendance data.
+## What's new in V9
 
-![Overview dashboard](docs/screenshots/overview.webp)
-
-| Analytics | Smart insights |
-| --- | --- |
-| ![Analytics](docs/screenshots/analytics.webp) | ![Insights](docs/screenshots/insights.webp) |
-| **Calendar** | **Customize dashboard** |
-| ![Calendar](docs/screenshots/calendar.webp) | ![Customize](docs/screenshots/customize.webp) |
-| **Focus mode** | |
-| ![Focus mode](docs/screenshots/focus.webp) | |
+- A profile-first overview with campus identity, avatar, cursus selector and academic statistics.
+- An aligned, responsive card grid that prioritizes attendance without duplicating the old dashboard below it.
+- Six main navigation sections, with related tools grouped into tabs.
+- Improved avatar URL handling, smaller project-catalog requests and a previous-period chart fallback when there is no current period.
+- Separate frontend components for navigation, analytics, preferences, dialogs, tools and lock history.
+- Updated PWA asset cache.
 
 ## Features
 
-- Overview with daily goals, period progress and activity timeline.
-- Analytics with interactive charts, attendance heatmap and CSV export.
-- Calendar, monthly reports, forecasts and attendance insights.
-- Customizable widgets, collapsible sidebar and Ctrl+K quick actions.
-- Notification center, focus mode, dark/light/system themes and responsive layouts.
-- Optional offline snapshots and PWA support.
-- Local attendance and screen-lock tracking through Attendo and 42 Intra.
+| Section | What you can do |
+| --- | --- |
+| **Overview** | View your profile, net attendance, recorded time, period goal, projects, Python Piscine availability and sync status. |
+| **Attendance** | Inspect daily attendance and historical records, use the goal planner and enter focus mode. |
+| **Analytics** | Explore charts, heatmap, calendar, monthly reports, forecasts and CSV exports. |
+| **Projects** | Switch between your cursus, view registrations, validated projects, grades and available project sessions. |
+| **Sessions** | Review campus location intervals and observed screen-lock history, including an hourly chart. |
+| **Settings** | Manage themes, goals, refresh preferences, API credentials, notifications, appearance and diagnostics. |
 
-## Get started
+The interface supports dark, light and system themes, a collapsible sidebar, **Ctrl+K** quick actions, responsive layouts, loading placeholders and optional offline snapshots.
 
-On Linux, with Python 3.10+ and Make installed:
+## Screenshots
+
+<details>
+<summary>View earlier dashboard previews (demo data)</summary>
+
+These images show the earlier Xattendo interface, before the V9 layout refactor. They are retained to illustrate existing tools, not presented as current V9 screenshots.
+
+![Earlier overview](docs/screenshots/overview.webp)
+
+| Analytics | Insights |
+| --- | --- |
+| ![Analytics](docs/screenshots/analytics.webp) | ![Insights](docs/screenshots/insights.webp) |
+| **Calendar** | **Appearance and widgets** |
+| ![Calendar](docs/screenshots/calendar.webp) | ![Customization](docs/screenshots/customize.webp) |
+
+![Focus mode](docs/screenshots/focus.webp)
+
+</details>
+
+## Installation
+
+### Requirements
+
+- Linux with Python 3.10+ and Make.
+- A supported browser (Firefox recommended) and signed-in 1337 Attendo and 42 Intra accounts.
+- Git access to this repository.
+
+No Node.js build step is required. Installation is user-local.
 
 ```bash
-git clone https://github.com/mrcholer/my-42.git
-cd attendo
+git clone git@github.com:mrcholer/my-42.git
+cd my-42
 make install
 ```
 
-The website opens automatically and checks your sessions for
-[Attendo](https://attendo.1337.ma/students/login) and [42 Intra](https://profile.intra.42.fr/).
-The **Account sign-in** panel shows a status for each service. Follow any **Sign in**
-link in Firefox, Chrome, or Brave, then return to Xattendo. It checks automatically,
-or you can click **Refresh status**. Once both accounts are signed in, the dashboard
-opens.
-
-> [!NOTE]
-> **We recommend Firefox.** If you use Chrome, it may take about 30 seconds for
-> your sign-in to appear in Xattendo.
-
-You can also start the server with `ATTENDO_TOKEN` set for Attendo.
-
-The app starts automatically when you log in and checks for updates. Keep the
-project folder where you installed it.
-
-## Use the app
-
-Run this from any terminal to open the dashboard:
+The installer creates the `logged-time` command, starts the local server and configures login startup. Keep the project folder in its installed location.
 
 ```bash
 logged-time
 ```
 
-To display your stats in the terminal instead:
+The default dashboard address is [http://localhost:47831](http://localhost:47831).
+
+Sign in to [Attendo](https://attendo.1337.ma/students/login) and [42 Intra](https://profile.intra.42.fr/) using the account sign-in panel. Return to the dashboard and refresh the session status if needed.
+
+> [!NOTE]
+> Firefox is recommended. Chrome-based browsers may take around 30 seconds to detect your sign-in. The 42 API connection described below is additional to your normal campus sign-in.
+
+### Update
+
+From your My 42 project directory:
 
 ```bash
-logged-time stats
+make
 ```
 
-For a previous day, use `logged-time stats --date 2026-11-14`.
+This pulls updates from the configured Git remote, stops the previous server, migrates lock history if needed and reinstalls the launcher. Use **Ctrl+Shift+R** in your browser after updating.
 
-- Use the sidebar to switch between Overview, Analytics, Lock history, Attendance, Calendar, Reports, Insights, Settings and other views.
-- Use **Settings** to change preferences and configure automatic refresh.
-- Press `Ctrl+K` to open quick actions.
-- Refresh manually whenever needed. Historical reports depend on available records; unknown dates are not assumed to be zero attendance.
-
-Logged time for today and yesterday is an estimate that subtracts observed locks from the 42 Intra
-location total. Lock history starts when the app is running; earlier locks may be
-missing.
-
-**Missing lock history?** Log in again at each workstation you previously used
-and let the app run there to collect any lock records still available on that
-station. Records that are no longer available cannot be recovered.
-
-## GNOME Shell 42 extension
-
-The redesigned top-bar menu displays net attendance, daily progress, recorded time, observed locks and current-period totals. It includes shortcuts to Profile, Session activity and Settings.
+### Uninstall
 
 ```bash
-make gnome
-gnome-extensions enable logged-time@local
+make uninstall
 ```
 
-If the extension is not discovered, log out and back in before enabling it. GNOME Shell 42 is the supported version. Existing extension files are refreshed by `make install`. No sudo is required.
+This stops the application and removes the launcher and startup integration. Saved lock history is preserved.
 
-## 42 Intra profile and session activity
+## Connect the 42 API
 
-The new pages use your campus identity and observed lock records. Full academic details and exact Intra location intervals require an authorized official [42 API](https://api.intra.42.fr/apidoc/2.0.html) access token. Obtain one using your own authorized application or institution-approved authorization.
+Full academic profile information, project registrations and exact Intra location intervals require authorized 42 API access.
 
-### Connect from the dashboard (V7.3)
+1. Open [42 API applications](https://profile.intra.42.fr/oauth/applications) and create or select an authorized application with the public scope.
+2. In My 42, open **Settings → 42 Intra API**.
+3. Enter the application's UID and secret, then click **Connect to 42 API**.
+4. Use **Test connection** to verify authorization. Refresh Overview or Projects.
 
-Open **Settings → 42 Intra API**, enter your own application's UID and secret, then click **Connect to 42 API**. Use **Test connection** to renew and verify authorization, or **Disconnect** to delete the saved application credentials. The secret is stored locally in a mode-600 JSON file under `~/.config/xattendo/` (or `$XDG_CONFIG_HOME/xattendo/`); access tokens stay in server memory and are renewed on demand. This is application authentication using the public scope, not a replacement for your campus browser sign-in. Never commit credentials. Rotate any secret previously shared publicly or in chat.
+The server uses the client-credentials flow, stores the application credentials in a local mode-600 JSON file and renews access tokens on demand. **Disconnect** removes the saved application credentials, but does not remove separately configured manual tokens.
 
-Manual token configuration is still supported:
+> [!IMPORTANT]
+> Never commit API credentials, access tokens, browser cookies or private attendance records. Rotate any secret that has been exposed. Local file permissions restrict access but do not encrypt the credential file.
 
-In Bash, create a private token file:
+### Manual token (optional)
+
+In Bash:
 
 ```bash
 mkdir -p ~/.config/xattendo
@@ -119,7 +130,89 @@ unset token
 chmod 600 ~/.config/xattendo/intra-token
 ```
 
-Alternatively set `INTRA_API_TOKEN` in the server environment. Renew an expired token and refresh the relevant page. Never commit credentials. The dashboard only returns selected profile fields, and unavailable records remain unknown rather than being counted as absences. The new features need live campus and GNOME runtime testing.
+Alternatively, provide `INTRA_API_TOKEN` in the server environment. Manual tokens must be renewed when they expire.
+
+See the [official 42 API documentation](https://api.intra.42.fr/apidoc/2.0.html).
+
+## GNOME extension
+
+The GNOME Shell 42 extension displays attendance, daily progress, recorded time and screen locks in the desktop top bar.
+
+From the repository:
+
+```bash
+make gnome
+gnome-extensions enable logged-time@local
+```
+
+If GNOME has not discovered the extension, log out and back in before enabling it. The extension targets GNOME Shell 42; newer Shell versions use a different extension API.
+
+## Attendance and data accuracy
+
+- Today's and yesterday's net attendance may be estimates calculated from Intra location time minus observed locks.
+- Official Attendo recorded time is displayed separately. Recorded values already exclude locks.
+- Lock history can be incomplete, particularly when the collector was not running on a workstation.
+- Period charts use recorded data; the previous period is identified separately when no current period is available.
+- An open project session does not guarantee personal eligibility. Unknown registration status is not treated as closed.
+- Exact session intervals and full academic data depend on the permissions and availability of the 42 API.
+
+## Architecture
+
+```text
+my-42/
+├── web/
+│   ├── index.html          # Dashboard markup and page templates
+│   ├── style.css           # Shared styling
+│   ├── app.js              # Attendance and session controller
+│   ├── home.js             # Profile-first overview
+│   ├── campus.js           # Projects and session views
+│   ├── ui.js               # API settings and loading states
+│   ├── theme.js            # Theme preferences
+│   ├── sw.js               # Offline application shell
+│   └── components/
+│       ├── navigation.js   # Main routes and section tabs
+│       ├── analytics.js    # Period analytics
+│       ├── preferences.js  # Dashboard preferences and quick actions
+│       ├── dialog.js       # Dialog interactions
+│       ├── tools.js        # Reports, forecasts and other tools
+│       ├── locks.js        # Hourly locks and period breakdown
+│       ├── home.css        # Overview layout
+│       └── layout.css      # Navigation and attendance layout
+├── gnome-extension/       # GNOME Shell 42 integration
+├── website.py             # Loopback HTTP server and API routes
+├── daily.py               # Attendance calculations
+├── attendo_client.py      # Attendo integration
+├── intra_client.py        # Intra location integration
+├── campus_features.py     # Academic profile and project catalog
+├── intra_credentials.py   # Local OAuth credential management
+├── shared_history.py      # SQLite lock history
+├── server_control.py      # Local server lifecycle
+└── Makefile               # Installation, updates and tests
+```
+
+The frontend uses native HTML, CSS and JavaScript. The Python server binds to the local loopback interface. API credentials remain on the workstation; they are not included in browser preferences or Git. Offline snapshots are optional and may contain personal attendance data accessible to the local browser user.
+
+### Development commands
+
+| Command | Purpose |
+| --- | --- |
+| `make web` | Run the local web server in the foreground |
+| `make test` | Run the offline Python unit tests |
+| `make stats` | Show attendance in the terminal |
+| `make once` | Produce one daily report |
+| `make locks` | List observed lock intervals |
+| `make help` | List additional commands |
+
+## Troubleshooting
+
+| Issue | What to check |
+| --- | --- |
+| Old interface after updating | Run `make` from the My 42 repository and hard-refresh the browser. |
+| Profile or avatar unavailable | Test the API connection in Settings and refresh. A fallback avatar is shown when the image cannot load. |
+| Projects missing | Verify the selected cursus and the API application's permissions. |
+| Project catalog request fails | Retry later; V9 uses smaller pages to reduce response sizes. |
+| Current period unavailable | Attendo may not have opened a current period. Inspect previous records in Analytics. |
+| Missing lock records | Run the collector on each workstation used. Unavailable historical records cannot be reconstructed. |
 
 ## Lock-history storage
 
@@ -136,22 +229,10 @@ reports the error. To rerun the migration and cleanup immediately, use
 run `python3 shared_history.py migrate` instead.
 The older archive at `~/.local/state/logged-time/locks.sqlite3` is read separately.
 
-## Update or uninstall
+## Credits
 
-From the project folder, update and reopen the app:
+My 42 extends [Mohamed Nasih's Attendo](https://github.com/mohamednasih/attendo). The original attendance integration and local lock-history architecture are retained.
 
-```bash
-make
-```
+The original project uses [CommitGen](https://github.com/mohamednasih/commitgen-project) for commit messages.
 
-To stop the app and remove its command and login startup:
-
-```bash
-make uninstall
-```
-
-Your saved lock history is kept.
-
-## Commit messages
-
-We generate commit messages from staged changes with [CommitGen](https://github.com/mohamednasih/commitgen-project).
+**V9 status:** the component refactor and UI changes are committed; live campus, browser and GNOME compatibility still require workstation testing.
