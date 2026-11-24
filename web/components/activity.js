@@ -11,9 +11,9 @@ function cell(tag,label,col,row){const n=document.createElement(tag);n.textConte
 function render(force=false){
  const s=api.read();if(main.hidden||s.prefs.privacy||main.dataset.view!=='overview'){if(signature){grid.replaceChildren();signature='';selected=null;$('my42-heat-open').disabled=true;set('my42-heat-detail','Select a date')}return}
  if(owner!==s.account){owner=s.account;year.replaceChildren();selected=null;signature=''}
- today=s.today;records=new Map(s.records.filter(([d,h])=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=today&&valid(h)));
- const current=Number(today.slice(0,4)),years=new Set([current,...[...records.keys()].map(d=>Number(d.slice(0,4)))]);const sorted=[...years].sort((a,b)=>b-a);const old=Number(year.value);if([...year.options].map(x=>Number(x.value)).join(',')!==sorted.join(',')){year.replaceChildren(...sorted.map(y=>new Option(String(y),String(y))));year.value=String(years.has(old)?old:current)}
- const chosen=Number(year.value)||current,start=chosen+'-01-01',end=chosen===current?today:chosen+'-12-31',fullEnd=chosen+'-12-31';
+ today=s.today;const archive=window.my42Archive?.read()||{years:[],records:[]};records=new Map([...archive.records,...s.records].filter(([d,h])=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=today&&valid(h)));
+ const current=Number(today.slice(0,4)),years=new Set([current,...archive.years,...[...records.keys()].map(d=>Number(d.slice(0,4)))]);const sorted=[...years].sort((a,b)=>b-a);const old=Number(year.value);if([...year.options].map(x=>Number(x.value)).join(',')!==sorted.join(',')){year.replaceChildren(...sorted.map(y=>new Option(String(y),String(y))));year.value=String(years.has(old)?old:current)}
+ const chosen=Number(year.value)||current;window.my42Archive?.history(chosen);const start=chosen+'-01-01',end=chosen===current?today:chosen+'-12-31',fullEnd=chosen+'-12-31';
  const sig=JSON.stringify([owner,today,chosen,[...records].sort()]);if(!force&&sig===signature)return;signature=sig;grid.replaceChildren();
  const offset=(new Date(start+'T12:00:00Z').getUTCDay()+6)%7,base=shift(start,-offset),weeks=Math.floor((Date.parse(fullEnd)-Date.parse(base))/604800000)+1;grid.style.setProperty('--heat-weeks',weeks);
  ['Mon','','Wed','','Fri','','Sun'].forEach((d,i)=>cell('span',d,1,i+2));
@@ -26,5 +26,5 @@ function render(force=false){
  if(selected&&selected>=start&&selected<=end)selectDay(selected);else{selected=null;set('my42-heat-detail','Select a date');$('my42-heat-open').disabled=true}
 }
 year.onchange=()=>{selected=null;render(true)};$('my42-heat-open').onclick=()=>{if(selected&&selected<=today&&!api.read().prefs.privacy)api.selectDate(selected)};
-window.addEventListener('my42:state',()=>render());window.addEventListener('my42:snapshot',()=>render());window.addEventListener('xattendo:analytics-data',()=>render());new MutationObserver(()=>render()).observe(main,{attributes:true,attributeFilter:['hidden','data-view']});render();
+window.addEventListener('my42:archive',()=>render());window.addEventListener('my42:state',()=>render());window.addEventListener('my42:snapshot',()=>render());window.addEventListener('xattendo:analytics-data',()=>render());new MutationObserver(()=>render()).observe(main,{attributes:true,attributeFilter:['hidden','data-view']});render();
 })();

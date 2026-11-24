@@ -120,7 +120,7 @@ class LiveHub:
             except Exception:
                 encoded = b'{"type":"sample-error","message":"Live data temporarily unavailable."}'
             with self.lock:
-                if self.clients:
+                if self.clients and encoded != self.latest:
                     self.sequence += 1
                     self.latest = encoded
             self.wake.wait(self.interval)

@@ -20,11 +20,14 @@ import attendo_client
 import intra_client
 import campus_features
 import intra_credentials
+import attendance_archive
+from rpc_cache import Cache
 from live_updates import LiveHub, accept_key
 from desktop_startup import autostart_path, launch_at_login, set_launch_at_login
 
 ROOT = Path(__file__).resolve().parent
 SETTINGS_LOCK = threading.Lock()
+RPC_CACHE = Cache()
 
 
 def command_json(script, args):
@@ -105,24 +108,56 @@ def session_details(day):
     return payload
 
 
+def cached_session():
+    return RPC_CACHE.get(('session',), 5, session_status)
+
+
+def cached_dashboard(day, refresh=False):
+    # Only share a report with clients of the same verified local campus account.
+    login = campus_features.current_login()
+    if not login:
+        return dashboard(day, refresh=refresh)
+    data = RPC_CACHE.get(('dashboard', login, day), 12, lambda: dashboard(day, refresh=refresh), force=refresh)
+    if isinstance(data.get('report'), dict) and data['report'].get('username') == login:
+        try:
+            attendance_archive.capture(data)
+        except (OSError, ValueError, attendance_archive.sqlite3.Error):
+            pass
+    return data
+
+
 def live_rpc(method, params):
     if method == 'session':
-        return session_status()
+        return cached_session()
     if method == 'health':
-        return {'pid': os.getpid()}
-    if method not in ('dashboard', 'profile', 'catalog', 'sessions', 'evaluations'):
+        return {'pid': os.getpid(), 'cache': RPC_CACHE.stats(), 'clients': LIVE.clients}
+    if method not in ('dashboard', 'profile', 'catalog', 'sessions', 'evaluations', 'archive:state', 'archive:set', 'archive:clear', 'archive:history'):
         raise ValueError('Unknown live request.')
-    if session_status()['active'] is not True:
+    if cached_session()['active'] is not True:
         raise ValueError('Sign in to both campus services first.')
+    login = campus_features.current_login()
+    if not login:
+        raise ValueError('Campus identity unavailable.')
+    if method == 'archive:state':
+        return attendance_archive.state(login)
+    if method == 'archive:set':
+        return attendance_archive.configure(login, params.get('enabled'))
+    if method == 'archive:clear':
+        return attendance_archive.clear(login)
+    if method == 'archive:history':
+        year = params.get('year')
+        if type(year) is not int or not 2000 <= year <= 2100:
+            raise ValueError('Choose a valid year.')
+        return attendance_archive.history(login, year)
     if method == 'profile':
-        return campus_features.profile_data()
+        return RPC_CACHE.get((method, login), 90, campus_features.profile_data, force=params.get('refresh') is True)
     if method == 'evaluations':
-        return campus_features.evaluation_data()
+        return RPC_CACHE.get((method, login), 90, campus_features.evaluation_data)
     if method == 'catalog':
         cursus = params.get('cursus')
         if type(cursus) is not int or not 0 < cursus < 10**9:
             raise ValueError('Choose a valid cursus.')
-        return campus_features.catalog_data(cursus)
+        return RPC_CACHE.get((method, login, cursus), 180, lambda: campus_features.catalog_data(cursus))
     try:
         day = date.fromisoformat(params.get('date', ''))
         if day > datetime.now(campus_features.ZONE).date():
@@ -130,14 +165,14 @@ def live_rpc(method, params):
     except (TypeError, ValueError, OverflowError):
         raise ValueError('Choose a valid past or current date.') from None
     if method == 'dashboard':
-        return dashboard(day.isoformat(), refresh=params.get('refresh') is True)
+        return cached_dashboard(day.isoformat(), refresh=params.get('refresh') is True)
     return session_details(day)
 
 
 def live_sample():
-    sessions = session_status()
+    sessions = cached_session()
     day = datetime.now(ZoneInfo('Africa/Casablanca')).date().isoformat()
-    data = dashboard(day) if sessions['active'] is True else None
+    data = cached_dashboard(day) if sessions['active'] is True else None
     return {'type': 'snapshot', 'sessions': sessions, 'dashboard': data}
 
 
@@ -219,6 +254,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if not intra_credentials.managed_token(force=True):
                     raise intra_credentials.CredentialError('Connect a 42 API application first.')
                 result = intra_credentials.status()
+            RPC_CACHE.clear()
             self.send_json(result)
         except intra_credentials.CredentialError as error:
             self.send_json({'error': str(error)}, 400)
@@ -240,6 +276,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if len(body) != length:
                     raise ValueError('Incomplete upload.')
                 result = campus_features.change_avatar(body)
+            RPC_CACHE.clear()
             self.send_json(result)
         except ValueError as error:
             self.send_json({'error': str(error)}, 400)

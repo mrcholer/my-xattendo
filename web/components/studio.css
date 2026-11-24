@@ -1,0 +1,9 @@
+
+#overview .my42-grid>.my42-card{grid-column:span var(--studio-span,6);grid-row:auto;border-radius:var(--studio-radius,12px)}
+#overview .my42-grid>.my42-card[hidden]{display:none!important}
+#overview .my42-profile{border-radius:var(--studio-radius,12px)}
+#overview .my42-card{font-size:var(--studio-font,14px)}
+html[data-studio-accent=custom]{--logged:var(--studio-accent)!important;--v6-accent:var(--studio-accent)!important;--accent-soft:color-mix(in srgb,var(--studio-accent) 17%,var(--surface))!important}
+@media(max-width:1300px){#overview .my42-grid>.my42-card{grid-column:span max(6,var(--studio-span,6))}}
+@media(max-width:700px){#overview .my42-grid>.my42-card{grid-column:1/-1}}
+#my42-ws-diagnostics{white-space:pre-wrap;font-variant-numeric:tabular-nums}

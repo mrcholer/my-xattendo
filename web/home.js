@@ -63,7 +63,7 @@ async function loadProfile(){
  if(request||!isCurrent())return;
  skeleton('my42-project-list');skeleton('my42-results');skeleton('my42-open-list');set('my42-profile-status','Loading 42 profile…');
  const ctrl=new AbortController();request=ctrl;
- try{const data=await window.my42Live.request('profile',{},ctrl.signal);if(ctrl.signal.aborted||request!==ctrl||!isCurrent())return;if(account&&data.login&&account!==data.login){set('my42-profile-status','Campus identity changed. Refresh attendance first.');return}renderProfile(data)}
+ try{const data=await window.my42Live.request('profile',{refresh:false},ctrl.signal);if(ctrl.signal.aborted||request!==ctrl||!isCurrent())return;if(account&&data.login&&account!==data.login){set('my42-profile-status','Campus identity changed. Refresh attendance first.');return}renderProfile(data)}
  catch(e){if(!ctrl.signal.aborted&&request===ctrl&&isCurrent()){window.my42Projects.clear();set('my42-profile-status',e.message);for(const id of ['my42-project-list','my42-results','my42-open-list'])blank(id,'Data unavailable.')}}
  finally{if(request===ctrl){request=null;lastFetch=Date.now()}}
 }

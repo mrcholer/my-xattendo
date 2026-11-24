@@ -86,5 +86,5 @@ function start(onSnapshot){
  window.addEventListener('pagehide',()=>{stopped=true;clearTimeout(retry);clearInterval(watch);socket?.close();socket=null;for(const id of [...pending.keys()])settle(id,Error('Page closed.'));});
  window.addEventListener('pageshow',e=>{if(e.persisted&&stopped){stopped=false;connect();watch=setInterval(()=>{if(socket&&Date.now()-lastMessage>25000)socket.close();},8000);}});
 }
-window.my42Live=Object.freeze({start,healthy,request});
+window.my42Live=Object.freeze({start,healthy,request,diagnostics:()=>({state:socket?.readyState===WebSocket.OPEN?'connected':'disconnected',pending:pending.size,age:lastMessage?Math.round((Date.now()-lastMessage)/1000):'—'})});
 })();
