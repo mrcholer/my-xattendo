@@ -109,6 +109,7 @@
     if(!active){request?.abort();request=null;loading(false);snapshot=null;current=null;rows=[];$('analytics-content').hidden=true;$('analytics-empty').hidden=true;return;}
     load();
   }
+  window.addEventListener('my42:live-report',e=>{if(!active||preview||request||!e.detail?.report)return;snapshot=e.detail;render();window.dispatchEvent(new CustomEvent('xattendo:analytics-data',{detail:snapshot}));set('analytics-status',snapshot.errors?.length?'Live · '+snapshot.errors.join(' '):'Live · Attendo recorded attendance');});
   periodButtons.forEach(b=>b.addEventListener('click',()=>{selectedPeriod=b.dataset.period;selectedDate=null;for(const btn of periodButtons)btn.setAttribute('aria-pressed',String(btn===b));if(!request)render();}));
   $('analytics-refresh').addEventListener('click',()=>load(true));
   $('analytics-export').addEventListener('click',()=>{

@@ -15,6 +15,10 @@
 
 My 42 is a local campus companion for 1337 students, built on the original [Attendo project by Mohamed Nasih](https://github.com/mohamednasih/attendo). It combines Attendo records, 42 Intra academic information and observed workstation locks in an Intra-inspired interface.
 
+## Live updates (V9.1)
+
+The dashboard connects to the local WebSocket endpoint `/api/live` automatically. A shared server loop checks campus sessions and fetches today's attendance, then pushes snapshots to open tabs. The loop waits 30 seconds between completed fetches; actual timing depends on Attendo and Intra latency. The header displays the live connection state. If the socket disconnects, the app reconnects automatically and uses the configured HTTP fallback refresh in the meantime. Historical date selections and manual refresh remain available. The socket is read-only and accepts only same-origin localhost connections; no extra port or dependency is required.
+
 ## What's new in V9
 
 - A profile-first overview with campus identity, avatar, cursus selector and academic statistics.

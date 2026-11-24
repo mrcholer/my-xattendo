@@ -22,3 +22,5 @@
 #overview[data-view=attendance] .v5-overview-grid{margin-top:0}
 #overview[data-view=attendance] .v6-widget-grid{margin-bottom:16px}
 @media(min-width:1051px){#overview[data-view=attendance] #day-report>.attendance{grid-row:3}#overview[data-view=attendance] #day-report>.notes{grid-row:4}}
+
+#my42-live-state{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#my42-live-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}#my42-live-state[data-state=live]{color:var(--recorded);border-color:var(--border)}#my42-live-state[data-state=connecting]{color:var(--muted)}#my42-live-state[data-state=fallback]{color:var(--locked)}

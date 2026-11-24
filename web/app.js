@@ -459,7 +459,7 @@ function renderInlineDay(container, {report, locks, errors}) {
 
 let checkingSession = false;
 async function checkSession() {
-  if (checkingSession || loading || document.hidden) return;
+  if (window.my42Live?.healthy() || checkingSession || loading || document.hidden) return;
   if (syncCampusDay() && !$('overview').hidden) {
     await load(true);
     return;
@@ -486,4 +486,38 @@ window.addEventListener('focus', checkSession);
 window.addEventListener('pageshow', checkSession);
 document.addEventListener('visibilitychange', checkSession);
 setInterval(checkSession, 3000);
-updateGoal();load(true);
+function applyLiveSnapshot(message) {
+  const sessions = message.sessions;
+  if (!sessions || !['attendo','intra','active'].every(k => [true,false,null].includes(sessions[k]))) return;
+  if (loading || checkingSession) return;
+  renderSessions(sessions);
+  if (sessions.active === false) {
+    showSessionScreen();
+    return;
+  }
+  if (sessions.active !== true) return;
+  const data = message.dashboard;
+  if (!data || !data.report || !Array.isArray(data.errors)) return;
+  syncCampusDay();
+  if (data.date !== today) return;
+  const oldLogin = dayReports.get(selectedDay)?.data?.report?.username;
+  if (oldLogin && oldLogin !== data.report.username) {
+    showSessionScreen();
+  }
+  dayReports.set(today, {data});
+  showDashboard();
+  if (selectedDay === today) {
+    updateDayView();
+    renderDashboard(data);
+    $('day-report').hidden = false;
+    window.dispatchEvent(new CustomEvent('my42:live-report',{detail:data}));
+  } else {
+    if (!dayReports.get(selectedDay)?.data) load(false);
+    window.dispatchEvent(new CustomEvent('my42:live-report',{detail:data}));
+  }
+}
+updateGoal();
+if (window.my42Live) window.my42Live.start(applyLiveSnapshot, () => {
+  if (!loading && $('overview').hidden) load(true);
+});
+else load(true);

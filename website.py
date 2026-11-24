@@ -20,6 +20,7 @@ import attendo_client
 import intra_client
 import campus_features
 import intra_credentials
+from live_updates import LiveHub, accept_key
 from desktop_startup import autostart_path, launch_at_login, set_launch_at_login
 
 ROOT = Path(__file__).resolve().parent
@@ -84,7 +85,40 @@ def session_status():
     return {'attendo': attendo, 'intra': intra, 'active': active, 'errors': errors}
 
 
+def live_sample():
+    sessions = session_status()
+    day = datetime.now(ZoneInfo('Africa/Casablanca')).date().isoformat()
+    data = dashboard(day) if sessions['active'] is True else None
+    return {'type': 'snapshot', 'sessions': sessions, 'dashboard': data}
+
+
+LIVE = LiveHub(live_sample)
+
+
 class Handler(SimpleHTTPRequestHandler):
+    def live_socket(self):
+        if not self.intra_local(post=True):
+            self.send_error(403)
+            return
+        key = accept_key(self.headers.get('Sec-WebSocket-Key'))
+        connection = {part.strip().lower() for part in self.headers.get('Connection', '').split(',')}
+        if (self.headers.get('Upgrade', '').lower() != 'websocket'
+                or 'upgrade' not in connection or self.headers.get('Sec-WebSocket-Version') != '13'
+                or not key):
+            self.send_error(400)
+            return
+        if not LIVE.subscribe():
+            self.send_error(503)
+            return
+        self.close_connection = True
+        try:
+            self.wfile.write(b'HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + key.encode('ascii') + b'\r\n\r\n')
+            self.wfile.flush()
+        except OSError:
+            LIVE.unsubscribe()
+            return
+        LIVE.serve(self.connection)
+
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
         self.send_header('Pragma', 'no-cache')
@@ -180,7 +214,9 @@ class Handler(SimpleHTTPRequestHandler):
             if header in self.headers:
                 del self.headers[header]
         url = urlsplit(self.path)
-        if url.path == '/api/health':
+        if url.path == '/api/live':
+            self.live_socket()
+        elif url.path == '/api/health':
             body = json.dumps({'pid': os.getpid()}).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
@@ -284,7 +320,7 @@ class Handler(SimpleHTTPRequestHandler):
             except (campus_features.APIError, OverflowError) as error:
                 payload['notes'].append(str(error))
             self.send_json(payload)
-        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/home.css', '/components/layout.css'):
+        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css'):
             super().do_GET()
         else:
             self.send_error(404)
