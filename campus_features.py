@@ -160,6 +160,23 @@ def avatar_candidates(raw):
     return list(dict.fromkeys(value for value in candidates if allowed_avatar_url(value)))
 
 
+def avatar_override(login):
+    """Optional account-specific URL configured locally, never in Git."""
+    path = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'xattendo/avatar.json'
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'r', encoding='utf-8') as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                return None
+            raw = json.loads(stream.read(8193))
+    except (OSError, ValueError, UnicodeError):
+        return None
+    if isinstance(raw, dict) and raw.get('login') == login and allowed_avatar_url(raw.get('url')):
+        return raw['url']
+    return None
+
+
 def avatar_url(raw):
     candidates = avatar_candidates(raw)
     return candidates[0] if candidates else None
@@ -211,17 +228,33 @@ def avatar_data(expected_login):
     login = current_login()
     if not login or login != expected_login:
         raise APIError('Avatar account is not the active campus account.')
-    access = token()
-    if not access:
-        raise APIError('Connect your 42 API application to load the avatar.')
-    key = (login, hashlib.sha256(access.encode()).digest())
+    override = avatar_override(login)
+    access = None
+    try:
+        access = token()
+    except APIError:
+        if not override:
+            raise
+    if not access and not override:
+        raise APIError('Connect your 42 API application or configure a local avatar URL.')
+    key = (login, hashlib.sha256((access or '').encode()).digest(), override)
     with _AVATAR_LOCK:
         if _AVATAR_CACHE and _AVATAR_CACHE[0] == key and _AVATAR_CACHE[1] > time.monotonic():
             return _AVATAR_CACHE[2]
-        raw = api_get('users/' + quote(login, safe=''), access)
-        if not isinstance(raw, dict) or raw.get('login') != login:
-            raise APIError('42 API avatar profile does not match the active account.')
-        for url in avatar_candidates(raw):
+        urls = [override] if override else []
+        if override:
+            try:
+                result = download_avatar(override)
+                _AVATAR_CACHE = (key, time.monotonic() + AVATAR_TTL, result)
+                return result
+            except APIError:
+                urls = []
+        if access:
+            raw = api_get('users/' + quote(login, safe=''), access)
+            if not isinstance(raw, dict) or raw.get('login') != login:
+                raise APIError('42 API avatar profile does not match the active account.')
+            urls.extend(url for url in avatar_candidates(raw) if url != override)
+        for url in urls:
             try:
                 result = download_avatar(url)
             except APIError:
@@ -239,7 +272,7 @@ def sanitize_profile(raw, login):
                for c in objects(raw.get('cursus_users')) if isinstance(c.get('cursus'), dict)]
     projects = sanitize_projects(raw.get('projects_users'))
     return {'login': login, 'name': string(raw.get('displayname')) or login,
-            'avatar': avatar_url(raw),
+            'avatar': avatar_url(raw), 'avatar_urls': avatar_candidates(raw),
             'wallet': number(raw.get('wallet')), 'correction_points': number(raw.get('correction_point')),
             'campuses': [c['name'][:160] for c in objects(raw.get('campus')) if isinstance(c.get('name'), str)],
             'cursus': courses, 'projects': projects,
@@ -251,10 +284,13 @@ def profile_data():
     if not login:
         data['message'] = 'Sign in to your campus account first.'
         return data
+    override = avatar_override(login)
+    data['avatar_urls'] = [override] if override else []
     try:
         access = token()
         if access:
             data['profile'] = sanitize_profile(api_get('users/' + quote(login, safe=''), access), login)
+            data['avatar_urls'] = list(dict.fromkeys(data['avatar_urls'] + data['profile']['avatar_urls']))
             try:
                 projects, complete = fetch_projects(login, access)
                 data['profile']['projects'] = projects

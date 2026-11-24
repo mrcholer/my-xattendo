@@ -96,3 +96,11 @@ class CampusFeatureTests(unittest.TestCase):
         self.assertEqual(campus.image_type(b'\x89PNG\r\n\x1a\nexample'),'image/png')
         self.assertEqual(campus.image_type(b'RIFF1234WEBPtest'),'image/webp')
         self.assertIsNone(campus.image_type(b'<svg onload="alert(1)"></svg>'))
+
+    def test_avatar_override_used_without_api_token(self):
+        url = 'https://cdn.intra.42.fr/users/example/small_student.jpg'
+        image = ('image/jpeg', b'\xff\xd8\xfftest')
+        with patch.object(campus,'_AVATAR_CACHE',None), patch.object(campus,'current_login',return_value='student'), patch.object(campus,'avatar_override',return_value=url), patch.object(campus,'token',return_value=None), patch.object(campus,'download_avatar',return_value=image), patch.object(campus,'api_get') as get:
+            self.assertEqual(campus.avatar_data('student'),image)
+            self.assertEqual(campus.profile_data()['avatar_urls'],[url])
+            get.assert_not_called()

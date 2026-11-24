@@ -118,6 +118,16 @@ The server uses the client-credentials flow, stores the application credentials 
 > [!IMPORTANT]
 > Never commit API credentials, access tokens, browser cookies or private attendance records. Rotate any secret that has been exposed. Local file permissions restrict access but do not encrypt the credential file.
 
+### Avatar troubleshooting
+
+My 42 tries image URLs returned by the 42 API directly in the browser (without sending credentials), then tries the local image endpoint. If the API does not return the correct image, create a private `$XDG_CONFIG_HOME/xattendo/avatar.json` (default `~/.config/xattendo/avatar.json`) with mode 600 and this format:
+
+```json
+{"login":"YOUR_LOGIN","url":"https://cdn.intra.42.fr/users/IMAGE_ID/small_YOUR_LOGIN.jpg"}
+```
+
+The override applies only to the matching signed-in account. Keep personal image URLs out of Git. Refresh the profile to retry. Initials remain visible if both methods fail.
+
 ### Manual token (optional)
 
 In Bash:

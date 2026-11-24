@@ -225,7 +225,10 @@ class Handler(SimpleHTTPRequestHandler):
             expected = parse_qs(url.query).get('login', [''])[0]
             try:
                 mime, body = campus_features.avatar_data(expected)
-            except (campus_features.APIError, OSError):
+            except campus_features.APIError as error:
+                self.send_json({'error': str(error)}, 404)
+                return
+            except OSError:
                 self.send_json({'error': '42 profile avatar unavailable.'}, 404)
                 return
             self.send_response(200)
