@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import stat
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from zoneinfo import ZoneInfo
 import attendo_client
@@ -119,6 +119,30 @@ def fetch_projects(login, access):
             break
     return sanitize_projects(rows), False
 
+def avatar_url(raw):
+    image = raw.get('image')
+    candidates = []
+    if isinstance(image, dict):
+        candidates.append(image.get('link'))
+        versions = image.get('versions')
+        if isinstance(versions, dict):
+            candidates.extend(versions.get(k) for k in ('medium', 'small', 'large', 'micro'))
+    elif isinstance(image, str):
+        candidates.append(image)
+    candidates.append(raw.get('image_url'))
+    for candidate in candidates:
+        if not isinstance(candidate, str) or len(candidate) > 4096:
+            continue
+        try:
+            url = urlsplit(candidate)
+            host = url.hostname or ''
+            if url.scheme == 'https' and not url.username and not url.password and (host == '42.fr' or host.endswith('.42.fr') or host in ('images.42network.org', 'cdn.42network.org')):
+                return candidate
+        except ValueError:
+            continue
+    return None
+
+
 def sanitize_profile(raw, login):
     if not isinstance(raw, dict) or raw.get('login') != login:
         raise APIError('42 API profile does not match campus account.')
@@ -127,7 +151,7 @@ def sanitize_profile(raw, login):
                for c in objects(raw.get('cursus_users')) if isinstance(c.get('cursus'), dict)]
     projects = sanitize_projects(raw.get('projects_users'))
     return {'login': login, 'name': string(raw.get('displayname')) or login,
-            'avatar': string(raw.get('image', {}).get('link')) if isinstance(raw.get('image'), dict) else None,
+            'avatar': avatar_url(raw),
             'wallet': number(raw.get('wallet')), 'correction_points': number(raw.get('correction_point')),
             'campuses': [c['name'][:160] for c in objects(raw.get('campus')) if isinstance(c.get('name'), str)],
             'cursus': courses, 'projects': projects,
@@ -203,9 +227,10 @@ def catalog_data(cursus_id):
     campus_ids = primary or campuses
     rows, seen = [], set()
     complete = False
-    for page in range(1, 9):
+    page_size = 10
+    for page in range(1, 31):
         batch = api_get(f'cursus/{cursus_id}/projects', access,
-                        {'page[size]': 100, 'page[number]': page})
+                        {'page[size]': page_size, 'page[number]': page})
         if not isinstance(batch, list):
             raise APIError('Unexpected 42 project catalog response.')
         new = 0
@@ -218,7 +243,7 @@ def catalog_data(cursus_id):
             rows.append({'id': ident, 'name': string(project['name']),
                          'slug': string(project.get('slug')),
                          'availability': project_availability(project, cursus_id, campus_ids)})
-        if len(batch) < 100:
+        if len(batch) < page_size:
             complete = True
             break
         if not new:

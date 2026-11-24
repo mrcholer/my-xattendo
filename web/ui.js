@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id), main=$('overview'), api=window.xattendoV6;
 if(!main||!api)return;
-const form=$('intra-form'), uid=$('intra-uid'), secret=$('intra-secret'), state=$('intra-state'), msg=$('intra-message');
+const form=$('intra-form'), uid=$('intra-uid'), secret=$('intra-secret'), state=$('intra-api-state'), msg=$('intra-message');
 let settingsActive=false, busy=false, config=null, generation=0;
 const buttonIds=['intra-save','intra-test','intra-disconnect'];
 function controls(){for(const id of buttonIds)$(id).disabled=busy; $('intra-test').disabled=busy||!config?.configured;$('intra-disconnect').disabled=busy||!config?.configured;uid.disabled=secret.disabled=busy;form.setAttribute('aria-busy',String(busy));}

@@ -1,0 +1,24 @@
+
+/* Navigation and dedicated attendance details */
+.my42-subnav{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin:0 0 18px;padding-bottom:9px}
+.my42-subnav a{font-size:12px;padding:7px 12px;border:1px solid transparent;border-radius:7px;color:var(--muted);text-decoration:none}
+.my42-subnav a:hover{background:var(--hover);color:var(--ink)}
+.my42-subnav a[aria-current=page]{color:var(--logged);background:var(--accent-soft);border-color:var(--border)}
+#overview[data-view=overview] :is(.dashboard-content>.toolbar,.dashboard-content>.section-kicker,.loading-dashboard,#day-report,#v5-overview-extra){display:none!important}
+#overview[data-view=overview] .dashboard-content>footer{margin:0 0 18px}
+#overview[data-view=overview] .page-heading:has(>.v5-privacy-banner){margin:0}
+#overview[data-view=attendance] #day-report>.cards{display:contents!important}
+#overview[data-view=attendance] #day-report>.period-progress:not([hidden]){display:flex!important}
+#overview[data-view=attendance] #day-report>.notes{display:block!important}
+#overview[data-view=attendance] #day-report>.attendance{grid-column:1/-1;grid-row:auto}
+#overview[data-view=attendance] #v5-overview-extra:not([hidden]){display:block!important;margin-top:16px}
+#overview[data-view=attendance] .loading-dashboard>:not(.skeleton-history:last-child){display:revert!important}
+#overview[data-view=attendance] .loading-dashboard>.skeleton-history:last-child{display:none!important}
+#overview[data-view=attendance] #day-report>.notes{grid-column:1/-1;grid-row:auto}
+#overview[data-view=attendance] #day-report>.history{display:none!important}
+#overview[data-view=attendance] .cards .hero{min-height:0}
+#overview[data-view=attendance] .cards .hero .metric-value{font-size:clamp(34px,4vw,48px)}
+#overview[data-view=attendance] #day-report>.attendance{margin-top:2px}
+#overview[data-view=attendance] .v5-overview-grid{margin-top:0}
+#overview[data-view=attendance] .v6-widget-grid{margin-bottom:16px}
+@media(min-width:1051px){#overview[data-view=attendance] #day-report>.attendance{grid-row:3}#overview[data-view=attendance] #day-report>.notes{grid-row:4}}

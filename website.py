@@ -264,7 +264,7 @@ class Handler(SimpleHTTPRequestHandler):
             except (campus_features.APIError, OverflowError) as error:
                 payload['notes'].append(str(error))
             self.send_json(payload)
-        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js'):
+        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/home.css', '/components/layout.css'):
             super().do_GET()
         else:
             self.send_error(404)
