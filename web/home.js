@@ -52,7 +52,7 @@ function renderProfile(data){
  profile=data;const p=data.profile;set('my42-name',p?.name||data.login||'Your 42 profile');set('my42-login',data.login?'@'+data.login+(p?.campuses?.length?' · '+p.campuses.join(', '):''):'Campus identity unavailable');
  set('my42-profile-status',data.message||data.project_message||'');
  if(data.login){$('my42-intra-link').href='https://profile.intra.42.fr/users/'+encodeURIComponent(data.login);set('my42-avatar',data.login.slice(0,2).toUpperCase())}
- try{const url=new URL(p?.avatar);if(url.protocol==='https:'&&(url.hostname==='42.fr'||url.hostname.endsWith('.42.fr')||url.hostname==='cdn.intra.42.fr'||url.hostname==='cdn.42.fr'||url.hostname==='images.42network.org'||url.hostname==='cdn.42network.org')){const img=el('img');img.alt='Campus profile avatar';img.referrerPolicy='no-referrer';img.src=url.href;img.onerror=()=>{if(img.parentNode)set('my42-avatar',data.login?.slice(0,2).toUpperCase()||'42')};$('my42-avatar').replaceChildren(img)}}catch{}
+ if(data.login)window.my42Avatar.render($('my42-avatar'),data.login);
  const courses=(p?.cursus||[]).filter(x=>Number.isInteger(x.id));const previous=course?.id;
  select.replaceChildren(...courses.map(x=>new Option((x.grade?x.grade+' at ':'')+(x.name||'Cursus'),String(x.id))));
  course=courses.find(x=>x.id===previous)||courses.find(x=>/42cursus/i.test(x.name||''))||courses.find(x=>!x.end_at)||courses[0]||null;

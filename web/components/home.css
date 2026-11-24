@@ -93,3 +93,7 @@
 .my42-python p{flex:1}
 @media(max-width:1300px){.my42-attendance{grid-column:span 12;grid-row:auto}.my42-sync,.my42-python{grid-column:span 6}.my42-projects,.my42-activity,.my42-registrations,.my42-shortcuts,.my42-updates,.my42-results{grid-column:span 6}}
 @media(max-width:700px){.my42-grid{grid-template-columns:minmax(0,1fr)}.my42-grid>.my42-card{grid-column:1;grid-row:auto}.my42-banner{min-height:0;padding:18px}.my42-banner-actions{margin-left:0;width:100%;justify-content:flex-end}.my42-attendance-stats strong{font-size:20px}.my42-attendance-stats>div+div{padding-left:8px}.my42-stats strong{font-size:22px}}
+
+.my42-avatar,.v7-avatar{position:relative;overflow:hidden}
+.my42-avatar img,.v7-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.my42-avatar img[hidden],.v7-avatar img[hidden]{display:none!important}

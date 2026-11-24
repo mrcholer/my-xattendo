@@ -20,6 +20,7 @@ My 42 is a local campus companion for 1337 students, built on the original [Atte
 - A profile-first overview with campus identity, avatar, cursus selector and academic statistics.
 - An aligned, responsive card grid that prioritizes attendance without duplicating the old dashboard below it.
 - Six main navigation sections, with related tools grouped into tabs.
+- A local avatar endpoint retrieves your Intra profile image using the configured 42 API connection, tries alternate image sizes and keeps a short in-memory cache; initials appear if no image is available.
 - Improved avatar URL handling, smaller project-catalog requests and a previous-period chart fallback when there is no current period.
 - Separate frontend components for navigation, analytics, preferences, dialogs, tools and lock history.
 - Updated PWA asset cache.

@@ -5,6 +5,9 @@ import math
 import os
 from pathlib import Path
 import stat
+import hashlib
+import threading
+import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -119,28 +122,113 @@ def fetch_projects(login, access):
             break
     return sanitize_projects(rows), False
 
-def avatar_url(raw):
+AVATAR_HOSTS = frozenset(('cdn.intra.42.fr', 'cdn.42.fr', 'images.42network.org',
+                          'cdn.42network.org', 'profile.intra.42.fr'))
+AVATAR_LIMIT = 5 * 1024 * 1024
+AVATAR_TTL = 300
+_AVATAR_LOCK = threading.RLock()
+_AVATAR_CACHE = None
+
+
+def allowed_avatar_url(value):
+    if not isinstance(value, str) or not value or len(value) > 4096:
+        return False
+    if any(ord(c) < 33 or ord(c) == 127 for c in value):
+        return False
+    try:
+        url = urlsplit(value)
+        return (url.scheme == 'https' and url.hostname in AVATAR_HOSTS
+                and url.port in (None, 443) and not url.username and not url.password
+                and not url.fragment)
+    except ValueError:
+        return False
+
+
+def avatar_candidates(raw):
     image = raw.get('image')
     candidates = []
     if isinstance(image, dict):
-        candidates.append(image.get('link'))
         versions = image.get('versions')
         if isinstance(versions, dict):
-            candidates.extend(versions.get(k) for k in ('medium', 'small', 'large', 'micro'))
+            candidates.extend(versions.get(k) for k in ('medium', 'small'))
+        candidates.append(image.get('link'))
+        if isinstance(versions, dict):
+            candidates.extend(versions.get(k) for k in ('large', 'micro'))
     elif isinstance(image, str):
         candidates.append(image)
     candidates.append(raw.get('image_url'))
-    for candidate in candidates:
-        if not isinstance(candidate, str) or len(candidate) > 4096:
-            continue
-        try:
-            url = urlsplit(candidate)
-            host = url.hostname or ''
-            if url.scheme == 'https' and not url.username and not url.password and (host == '42.fr' or host.endswith('.42.fr') or host in ('images.42network.org', 'cdn.42network.org')):
-                return candidate
-        except ValueError:
-            continue
+    return list(dict.fromkeys(value for value in candidates if allowed_avatar_url(value)))
+
+
+def avatar_url(raw):
+    candidates = avatar_candidates(raw)
+    return candidates[0] if candidates else None
+
+
+class AvatarRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not allowed_avatar_url(newurl):
+            raise APIError('Untrusted avatar redirect refused.')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def image_type(body):
+    if body.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg'
+    if body.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png'
+    if len(body) >= 12 and body[:4] == b'RIFF' and body[8:12] == b'WEBP':
+        return 'image/webp'
+    if body.startswith((b'GIF87a', b'GIF89a')):
+        return 'image/gif'
     return None
+
+
+def download_avatar(url):
+    if not allowed_avatar_url(url):
+        raise APIError('Untrusted avatar URL refused.')
+    # The image host never receives the OAuth token or browser session cookies.
+    request = Request(url, headers={'Accept': 'image/jpeg,image/png,image/webp,image/gif',
+                                    'User-Agent': 'My42/9'})
+    try:
+        with build_opener(AvatarRedirect()).open(request, timeout=8) as response:
+            body = response.read(AVATAR_LIMIT + 1)
+        if len(body) > AVATAR_LIMIT:
+            raise APIError('Avatar image exceeds the size limit.')
+        mime = image_type(body)
+        if not mime:
+            raise APIError('The avatar server did not return a supported image.')
+        return mime, body
+    except (URLError, OSError, ValueError) as error:
+        if isinstance(error, APIError):
+            raise
+        raise APIError('Unable to download the 42 profile image.') from None
+
+
+def avatar_data(expected_login):
+    """Read only the active account's image; no user-supplied URL is accepted."""
+    global _AVATAR_CACHE
+    login = current_login()
+    if not login or login != expected_login:
+        raise APIError('Avatar account is not the active campus account.')
+    access = token()
+    if not access:
+        raise APIError('Connect your 42 API application to load the avatar.')
+    key = (login, hashlib.sha256(access.encode()).digest())
+    with _AVATAR_LOCK:
+        if _AVATAR_CACHE and _AVATAR_CACHE[0] == key and _AVATAR_CACHE[1] > time.monotonic():
+            return _AVATAR_CACHE[2]
+        raw = api_get('users/' + quote(login, safe=''), access)
+        if not isinstance(raw, dict) or raw.get('login') != login:
+            raise APIError('42 API avatar profile does not match the active account.')
+        for url in avatar_candidates(raw):
+            try:
+                result = download_avatar(url)
+            except APIError:
+                continue
+            _AVATAR_CACHE = (key, time.monotonic() + AVATAR_TTL, result)
+            return result
+        raise APIError('No available 42 profile image.')
 
 
 def sanitize_profile(raw, login):

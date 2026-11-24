@@ -61,3 +61,38 @@ class CampusFeatureTests(unittest.TestCase):
         self.assertEqual(campus.project_availability({},21,[1],now),'unknown')
         self.assertEqual(campus.project_availability({'project_sessions':[dict(session,is_subscriptable=False)]},21,[1],now),'closed')
         self.assertEqual(campus.project_availability({'project_sessions':[dict(session,begin_at='2027-01-01T00:00:00Z')]},21,[1],now),'closed')
+
+    def test_avatar_candidates_and_long_url(self):
+        medium = 'https://cdn.intra.42.fr/users/medium_student.jpg?' + 'x'*300
+        original = 'https://cdn.intra.42.fr/users/student.jpg'
+        raw = {'login':'student', 'image':{'link':original,'versions':{'medium':medium}}}
+        self.assertEqual(campus.sanitize_profile(raw,'student')['avatar'],medium)
+        self.assertEqual(campus.avatar_candidates(raw),[medium,original])
+        for invalid in ('http://cdn.intra.42.fr/image.jpg',
+                        'https://cdn.intra.42.fr.evil.test/image.jpg',
+                        'https://cdn.intra.42.fr:444/image.jpg',
+                        'https://user:secret@cdn.intra.42.fr/image.jpg',
+                        'https://127.0.0.1/image.jpg'):
+            self.assertFalse(campus.allowed_avatar_url(invalid))
+
+    def test_avatar_is_bound_to_active_login(self):
+        with patch.object(campus,'current_login',return_value='student'), patch.object(campus,'api_get') as get:
+            with self.assertRaises(campus.APIError):
+                campus.avatar_data('another')
+        get.assert_not_called()
+
+    def test_avatar_fallback_and_cache(self):
+        medium = 'https://cdn.intra.42.fr/medium.jpg'
+        original = 'https://cdn.intra.42.fr/original.jpg'
+        raw = {'login':'student','image':{'link':original,'versions':{'medium':medium}}}
+        image = ('image/jpeg',b'\xff\xd8\xfftest')
+        with patch.object(campus,'_AVATAR_CACHE',None), patch.object(campus,'current_login',return_value='student'), patch.object(campus,'token',return_value='test-token'), patch.object(campus,'api_get',return_value=raw) as get, patch.object(campus,'download_avatar',side_effect=[campus.APIError('missing'),image]) as download:
+            self.assertEqual(campus.avatar_data('student'),image)
+            self.assertEqual(campus.avatar_data('student'),image)
+            self.assertEqual(download.call_count,2)
+            get.assert_called_once_with('users/student','test-token')
+
+    def test_avatar_image_format(self):
+        self.assertEqual(campus.image_type(b'\x89PNG\r\n\x1a\nexample'),'image/png')
+        self.assertEqual(campus.image_type(b'RIFF1234WEBPtest'),'image/webp')
+        self.assertIsNone(campus.image_type(b'<svg onload="alert(1)"></svg>'))

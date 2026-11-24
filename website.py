@@ -218,6 +218,23 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(intra_credentials.status())
             except intra_credentials.CredentialError as error:
                 self.send_json({'error': str(error)}, 400)
+        elif url.path == '/api/intra/avatar':
+            if not self.intra_local():
+                self.send_json({'error': 'Open My 42 on localhost.'}, 403)
+                return
+            expected = parse_qs(url.query).get('login', [''])[0]
+            try:
+                mime, body = campus_features.avatar_data(expected)
+            except (campus_features.APIError, OSError):
+                self.send_json({'error': '42 profile avatar unavailable.'}, 404)
+                return
+            self.send_response(200)
+            self.send_header('Content-Type', mime)
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
+            self.end_headers()
+            self.wfile.write(body)
         elif url.path == '/api/intra/catalog':
             if not self.intra_local():
                 self.send_json({'error': 'Open Xattendo on localhost.'}, 403)
@@ -264,7 +281,7 @@ class Handler(SimpleHTTPRequestHandler):
             except (campus_features.APIError, OverflowError) as error:
                 payload['notes'].append(str(error))
             self.send_json(payload)
-        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/home.css', '/components/layout.css'):
+        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/home.css', '/components/layout.css'):
             super().do_GET()
         else:
             self.send_error(404)

@@ -17,7 +17,7 @@ if(!d.login){profile.append(el('p',d.message||'Profile unavailable'));return}
 const p=d.profile,courses=(p?.cursus||[]).filter(c=>Number.isInteger(c.id));
 const ident=el('div','','v7-identity'),avatar=el('div',d.login.slice(0,2).toUpperCase(),'v7-avatar'),info=el('div');
 info.append(el('h2',p?.name||d.login),el('p','@'+d.login+' · '+(p?.campuses?.join(', ')||'42 Intra'),'v5-muted'));
-const link=el('a','Open Intra ↗','button');link.href='https://profile.intra.42.fr/users/'+encodeURIComponent(d.login);link.target='_blank';link.rel='noopener noreferrer';ident.append(avatar,info,link);profile.append(ident);
+const link=el('a','Open Intra ↗','button');link.href='https://profile.intra.42.fr/users/'+encodeURIComponent(d.login);link.target='_blank';link.rel='noopener noreferrer';ident.append(avatar,info,link);profile.append(ident);window.my42Avatar.render(avatar,d.login);
 if(d.message)profile.append(el('p',d.message,'v5-muted'));
 const controls=el('div','','v74-tabs');const body=el('div');profile.append(controls,body);
 const python=el('section','','v74-python');
