@@ -388,7 +388,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({'error': 'Choose a valid past or current date.'}, 400)
                 return
             self.send_json(session_details(day))
-        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css', '/components/projects.js', '/components/activity.js', '/components/topnav.js', '/components/workspace.css'):
+        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css', '/components/projects.js', '/components/activity.js', '/components/topnav.js', '/components/workspace.css', '/components/studio.js', '/components/archive.js', '/components/studio.css'):
             super().do_GET()
         else:
             self.send_error(404)

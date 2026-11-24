@@ -4,7 +4,7 @@ PYTHON ?= python3
 PORT ?= 47831
 ARGS ?=
 
-.PHONY: dependencies update help web stats run once json locks collect snapshot migrate-history install uninstall test gnome
+.PHONY: mini dependencies update help web stats run once json locks collect snapshot migrate-history install uninstall test gnome
 
 help:
 	@printf '%s\n' \
@@ -22,6 +22,7 @@ help:
 	  '  make migrate-history  Import, verify, and remove legacy JSON history files' \
 	  '  make install    Install logged-time on PATH and start background website and enable login startup' \
 	  '  make uninstall  Stop website, remove command and startup; preserve history' \
+	  '  make mini       Launch the floating My 42 Mini timer' \
 	  '  make test       Run the offline test suite' \
 	  '' \
 	  'Options: PYTHON=python3 ARGS="--refresh 30"' \
@@ -77,3 +78,7 @@ test:
 
 gnome:
 	$(PYTHON) install-gnome-extension.py
+
+mini:
+	$(PYTHON) server_control.py start --port $(PORT)
+	/usr/bin/python3 mini.py --port $(PORT)

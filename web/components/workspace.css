@@ -4,10 +4,6 @@
 #overview>header>.breadcrumb{display:none}
 .my42-wordmark{font-size:19px;letter-spacing:-.06em;font-weight:760;text-decoration:none;white-space:nowrap}
 .my42-wordmark b{color:var(--logged)}
-.my42-topnav{display:flex;gap:3px;align-items:center;flex:1;min-width:0}
-.my42-topnav a{padding:8px 11px;border-radius:7px;color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none;transition:background .18s,color .18s}
-.my42-topnav a:hover{color:var(--ink);background:var(--hover)}
-.my42-topnav a.active{background:var(--accent-soft);color:var(--logged)}
 #overview>header .header-actions{margin-left:auto;gap:7px;flex-wrap:nowrap}
 #overview>header #open-settings,#overview>header #signed-in-account{display:none!important}
 #my42-nav-toggle,#my42-search-button{padding:8px;display:grid;place-items:center}
@@ -47,10 +43,8 @@ html.my42-mobile-open #sidebar:not([hidden]){transform:translateX(0);visibility:
 #sidebar .v5-brand-row .brand{display:flex!important}
 #sidebar #v5-collapse{display:none}
 #sidebar .repo-support{order:1;margin-top:auto}
-#overview{margin-left:0!important;padding-bottom:76px}
+#overview{margin-left:0!important;padding-bottom:20px}
 #overview>header{min-height:58px;padding-inline:12px}
-.my42-topnav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 10px max(9px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);gap:5px}
-.my42-topnav a{text-align:center;padding:12px 4px;font-size:12px}
 .my42-wordmark{font-size:18px}
 }
 @media(max-width:420px){#overview>header{gap:6px}#overview>header .header-actions{gap:4px}#my42-live-state{font-size:10px;padding:4px 6px}#my42-search-button{display:none}}
