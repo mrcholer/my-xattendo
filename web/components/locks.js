@@ -119,5 +119,5 @@
       addRow(period.rows,d,totals?.[d],lockMap.get(d),max);
     }
   }
-  render();setInterval(render,1500);
+  window.addEventListener('my42:state',render);window.addEventListener('xattendo:analytics-data',render);new MutationObserver(render).observe(document.getElementById('overview'),{attributes:true,attributeFilter:['hidden','data-view']});render();
 })();

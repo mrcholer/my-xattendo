@@ -104,10 +104,7 @@ function updateDayView() {
   $('historical-card').hidden = !historical;
 }
 async function fetchDashboard(day, force = false) {
-  const response = await fetch(`/api/dashboard?date=${encodeURIComponent(day)}${force ? '&refresh=1' : ''}`, {cache: 'no-store'});
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Unable to load attendance.');
-  return data;
+  return window.my42Live.request('dashboard',{date:day,refresh:force});
 }
 
 function showDashboard() {
@@ -119,9 +116,7 @@ function showDashboard() {
 }
 
 async function fetchSessions() {
-  const response = await fetch('/api/session', {cache: 'no-store'});
-  if (response.status === 404) throw new Error('Restart the local server to check both sessions.');
-  const sessions = await response.json();
+  const sessions = await window.my42Live.request('session');
   if (!['attendo', 'intra'].every(key => [true, false, null].includes(sessions[key]))) {
     throw new Error('Unable to check both sessions. Restart the local server and try again.');
   }
@@ -251,6 +246,7 @@ async function load(force = false, sessions = null) {
     if (request !== dashboardRequest) return;
     renderDashboard(data);
     $('day-report').hidden = false;
+    window.dispatchEvent(new CustomEvent('my42:report',{detail:data}));
   } catch (error) {
     if (request !== dashboardRequest) return;
     if (checkSignIn && !sessions?.active) {
@@ -457,42 +453,16 @@ function renderInlineDay(container, {report, locks, errors}) {
   }
 }
 
-let checkingSession = false;
-async function checkSession() {
-  if (window.my42Live?.healthy() || checkingSession || loading || document.hidden) return;
-  if (syncCampusDay() && !$('overview').hidden) {
-    await load(true);
-    return;
-  }
-  checkingSession = true;
-  const request = dashboardRequest;
-  try {
-    const sessions = await fetchSessions();
-    if (request !== dashboardRequest) return;
-    renderSessions(sessions);
-    if (sessions.active === false || (sessions.active === null && $('overview').hidden)) {
-      showSessionScreen();
-    } else if (sessions.active && $('overview').hidden) {
-      await load(true, sessions);
-    }
-  } catch (error) {
-    if (request === dashboardRequest && !$('session-screen').hidden) renderSessions({errors: [error.message]});
-  } finally {
-    checkingSession = false;
-  }
-}
-
-window.addEventListener('focus', checkSession);
-window.addEventListener('pageshow', checkSession);
-document.addEventListener('visibilitychange', checkSession);
-setInterval(checkSession, 3000);
 function applyLiveSnapshot(message) {
   const sessions = message.sessions;
   if (!sessions || !['attendo','intra','active'].every(k => [true,false,null].includes(sessions[k]))) return;
-  if (loading || checkingSession) return;
+  if (loading) return;
+  $('retry-session').disabled=false;
+  $('retry-session').textContent='Check status';
   renderSessions(sessions);
   if (sessions.active === false) {
     showSessionScreen();
+    window.dispatchEvent(new Event('my42:state'));
     return;
   }
   if (sessions.active !== true) return;
@@ -517,7 +487,4 @@ function applyLiveSnapshot(message) {
   }
 }
 updateGoal();
-if (window.my42Live) window.my42Live.start(applyLiveSnapshot, () => {
-  if (!loading && $('overview').hidden) load(true);
-});
-else load(true);
+window.my42Live.start(applyLiveSnapshot);

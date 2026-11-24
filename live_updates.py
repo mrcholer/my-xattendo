@@ -1,5 +1,6 @@
-"""Bounded, read-only WebSocket stream for the loopback dashboard."""
+"""Bounded WebSocket snapshots and read-only RPCs for the loopback dashboard."""
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import binascii
 import hashlib
 import json
@@ -11,6 +12,9 @@ import time
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 INTERVAL = 30
 MAX_CLIENTS = 8
+MAX_REQUEST = 4096
+MAX_PENDING = 4
+POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix='my42-rpc')
 
 
 def accept_key(key):
@@ -43,15 +47,36 @@ def read_exact(sock, length):
     return bytes(data)
 
 
-def read_control(sock):
+def read_message(sock, allow_text=False):
     first, second = read_exact(sock, 2)
     opcode = first & 15
     size = second & 127
-    if first & 0xf0 != 0x80 or not second & 128 or opcode not in (8, 9, 10) or size > 125:
-        raise ValueError('Read-only websocket accepts control frames only.')
+    if first & 0xf0 != 0x80 or not second & 128 or opcode not in ((1, 8, 9, 10) if allow_text else (8, 9, 10)):
+        raise ValueError('Unsupported websocket frame.')
+    if size > 125:
+        if opcode != 1 or size != 126:
+            raise ValueError('Unsupported websocket frame size.')
+        size = struct.unpack('!H', read_exact(sock, 2))[0]
+        if size < 126 or size > MAX_REQUEST:
+            raise ValueError('Invalid websocket request size.')
     mask = read_exact(sock, 4)
     body = read_exact(sock, size)
     return opcode, bytes(value ^ mask[i % 4] for i, value in enumerate(body))
+
+
+def read_control(sock):
+    return read_message(sock)
+
+
+def rpc_result(dispatch, request):
+    ident = request['id']
+    try:
+        result = dispatch(request['method'], request.get('params', {}))
+        return json.dumps({'type': 'reply', 'id': ident, 'data': result}, allow_nan=False, separators=(',', ':')).encode()
+    except ValueError as error:
+        return json.dumps({'type': 'reply', 'id': ident, 'error': str(error)}).encode()
+    except Exception:
+        return json.dumps({'type': 'reply', 'id': ident, 'error': 'Local request failed.'}).encode()
 
 
 class LiveHub:
@@ -101,7 +126,8 @@ class LiveHub:
             self.wake.wait(self.interval)
             self.wake.clear()
 
-    def serve(self, sock):
+    def serve(self, sock, dispatch=None):
+        pending = {}
         sequence = -1
         heartbeat = 0
         sock.settimeout(3)
@@ -113,18 +139,33 @@ class LiveHub:
                         sequence = self.sequence
                 if latest is not None:
                     sock.sendall(frame(latest))
+                for ident, future in list(pending.items()):
+                    if future.done():
+                        sock.sendall(frame(future.result()))
+                        del pending[ident]
                 now = time.monotonic()
                 if now >= heartbeat:
                     sock.sendall(frame(b'{"type":"heartbeat"}'))
                     heartbeat = now + 10
                 readable, _, _ = select.select([sock], [], [], 1)
                 if readable:
-                    opcode, body = read_control(sock)
+                    opcode, body = read_message(sock, allow_text=dispatch is not None)
                     if opcode == 8:
                         sock.sendall(frame(body, 8))
                         return
                     if opcode == 9:
                         sock.sendall(frame(body, 10))
+                    if opcode == 1:
+                        request = json.loads(body)
+                        if (not isinstance(request, dict) or type(request.get('id')) is not int
+                                or not 0 <= request['id'] < 2**53
+                                or not isinstance(request.get('method'), str)
+                                or not isinstance(request.get('params', {}), dict)):
+                            raise ValueError('Invalid request.')
+                        ident = request['id']
+                        if ident in pending or len(pending) >= MAX_PENDING:
+                            raise ValueError('Too many outstanding requests.')
+                        pending[ident] = POOL.submit(rpc_result, dispatch, request)
         except ValueError:
             try:
                 sock.sendall(frame(struct.pack('!H', 1002), 8))
@@ -133,4 +174,6 @@ class LiveHub:
         except (OSError, EOFError):
             pass
         finally:
+            for future in pending.values():
+                future.cancel()
             self.unsubscribe()

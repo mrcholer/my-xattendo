@@ -44,7 +44,7 @@ async function loadCatalog(){
  catalogRequest?.abort();catalog=null;projectRows();if(!course){catalogRows();return}
  skeleton('my42-open-list');pill('my42-python-state','Checking');set('my42-python-note','Checking registration availability…');
  const ctrl=new AbortController();catalogRequest=ctrl;
- try{const res=await fetch('/api/intra/catalog?cursus='+encodeURIComponent(course.id),{cache:'no-store',signal:ctrl.signal});const data=await res.json();if(!res.ok)throw Error(data.error||'Catalog unavailable');if(ctrl.signal.aborted||catalogRequest!==ctrl||!isCurrent()||data.login!==profile?.login)return;catalog=data;catalogRows()}
+ try{const data=await window.my42Live.request('catalog',{cursus:course.id},ctrl.signal);if(ctrl.signal.aborted||catalogRequest!==ctrl||!isCurrent()||data.login!==profile?.login)return;catalog=data;catalogRows()}
  catch(e){if(!ctrl.signal.aborted&&catalogRequest===ctrl&&isCurrent()){catalogRows();blank('my42-open-list',e.message)}}
  finally{if(catalogRequest===ctrl)catalogRequest=null}
 }
@@ -63,7 +63,7 @@ async function loadProfile(){
  if(request||!isCurrent())return;
  skeleton('my42-project-list');skeleton('my42-results');skeleton('my42-open-list');set('my42-profile-status','Loading 42 profile…');
  const ctrl=new AbortController();request=ctrl;
- try{const res=await fetch('/api/intra/profile',{cache:'no-store',signal:ctrl.signal});const data=await res.json();if(!res.ok)throw Error(data.error||'Profile unavailable');if(ctrl.signal.aborted||request!==ctrl||!isCurrent())return;if(account&&data.login&&account!==data.login){set('my42-profile-status','Campus identity changed. Refresh attendance first.');return}renderProfile(data)}
+ try{const data=await window.my42Live.request('profile',{},ctrl.signal);if(ctrl.signal.aborted||request!==ctrl||!isCurrent())return;if(account&&data.login&&account!==data.login){set('my42-profile-status','Campus identity changed. Refresh attendance first.');return}renderProfile(data)}
  catch(e){if(!ctrl.signal.aborted&&request===ctrl&&isCurrent()){set('my42-profile-status',e.message);for(const id of ['my42-project-list','my42-results','my42-open-list'])blank(id,'Data unavailable.')}}
  finally{if(request===ctrl){request=null;lastFetch=Date.now()}}
 }
@@ -88,9 +88,11 @@ function tick(){
  home.hidden=!visible;
  if(!visible||s.prefs.privacy){if(active){clear();active=false}home.hidden=true;return}
  if(account!==s.account){clear();account=s.account;active=false}
- if(!active){active=true;loadProfile()}else if(!request&&Date.now()-lastFetch>300000)loadProfile();
+ if(!active){active=true;loadProfile()}
  attendance(s);
 }
 new MutationObserver(tick).observe(main,{attributes:true,attributeFilter:['data-view','hidden']});
-setInterval(tick,1500);tick();
+window.addEventListener('my42:state',tick);
+window.addEventListener('my42:snapshot',()=>{tick();if(active&&!request&&Date.now()-lastFetch>300000)loadProfile()});
+new MutationObserver(tick).observe(document.documentElement,{attributes:true,attributeFilter:['class']});tick();
 })();

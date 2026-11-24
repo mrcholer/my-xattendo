@@ -1,7 +1,8 @@
 import socket
 import struct
 import unittest
-from live_updates import accept_key, frame, read_control, LiveHub
+from live_updates import accept_key, frame, read_control, read_message, rpc_result, LiveHub
+import json
 
 class LiveTests(unittest.TestCase):
     def test_handshake(self):
@@ -32,3 +33,20 @@ class LiveTests(unittest.TestCase):
         finally:
             a.close()
             b.close()
+
+    def test_masked_text_request(self):
+        a,b = socket.socketpair()
+        try:
+            payload = b'{"id":1,"method":"profile"}'
+            mask = b'abcd'
+            a.sendall(bytes((0x81,0x80|len(payload)))+mask+bytes(v^mask[i%4] for i,v in enumerate(payload)))
+            opcode, body = read_message(b, allow_text=True)
+            self.assertEqual(opcode,1)
+            self.assertEqual(body,payload)
+        finally:
+            a.close()
+            b.close()
+
+    def test_rpc_reply(self):
+        result = rpc_result(lambda method, params: {'method':method}, {'id':2,'method':'profile'})
+        self.assertEqual(json.loads(result), {'type':'reply','id':2,'data':{'method':'profile'}})

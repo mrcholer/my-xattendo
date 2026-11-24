@@ -4,7 +4,7 @@
 
 **Your 42 campus profile, attendance and projects — in one local dashboard.**
 
-![Version](https://img.shields.io/badge/version-V9-a99bf5)
+![Version](https://img.shields.io/badge/version-V9.3-a99bf5)
 ![Platform](https://img.shields.io/badge/platform-Linux-33353d)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![Frontend](https://img.shields.io/badge/frontend-Vanilla%20JS-F7DF1E)
@@ -15,9 +15,9 @@
 
 My 42 is a local campus companion for 1337 students, built on the original [Attendo project by Mohamed Nasih](https://github.com/mohamednasih/attendo). It combines Attendo records, 42 Intra academic information and observed workstation locks in an Intra-inspired interface.
 
-## Live updates (V9.1)
+## Live updates (V9.3)
 
-The dashboard connects to the local WebSocket endpoint `/api/live` automatically. A shared server loop checks campus sessions and fetches today's attendance, then pushes snapshots to open tabs. The loop waits 30 seconds between completed fetches; actual timing depends on Attendo and Intra latency. The header displays the live connection state. If the socket disconnects, the app reconnects automatically and uses the configured HTTP fallback refresh in the meantime. Historical date selections and manual refresh remain available. The socket is read-only and accepts only same-origin localhost connections; no extra port or dependency is required.
+The dashboard connects to the local WebSocket endpoint `/api/live` automatically. A shared server loop checks campus sessions and fetches today's attendance, then pushes snapshots to open tabs. The loop waits 30 seconds between completed fetches; actual timing depends on Attendo and Intra latency. The header displays the live connection state. If the socket disconnects, the app reconnects automatically without an HTTP polling fallback. Attendance, session checks, history, analytics, profile and project catalog use WebSocket messages. Open profile/project views update on incoming live snapshots at a slower cadence to limit upstream API calls. Assets, avatar image bytes and explicit settings changes retain HTTP. The GNOME and terminal integrations continue their own local collection. The socket accepts bounded, allowlisted read requests from same-origin localhost connections; no extra port or dependency is required.
 
 ## What's new in V9
 
@@ -125,6 +125,14 @@ The server uses the client-credentials flow, stores the application credentials 
 ### Avatar troubleshooting
 
 Profile images downloaded successfully by the backend are cached persistently in `$XDG_DATA_HOME/my-42/avatars/` (default `~/.local/share/my-42/avatars/`), independently of the project checkout in goinfre. If the CDN returns HTTP 403, open **Settings → Profile photo**, choose your own saved image, and click **Save photo**. This account-specific override takes priority over automatic retrieval and is saved with mode 600. Use **Use automatic photo** to remove the override. No images are committed to Git.
+
+To save a photo already downloaded from your signed-in Intra account, run from the project folder:
+
+```bash
+python3 -c 'import sys; from pathlib import Path; import campus_features as c; print(c.change_avatar(Path(sys.argv[1]).read_bytes()))' "$HOME/Downloads/avatar.jpg"
+```
+
+Then open Overview. A remote CDN HTTP 403 cannot be solved by changing the local storage path; a saved, authorized image is needed.
 
 My 42 tries image URLs returned by the 42 API directly in the browser (without sending credentials), then tries the local image endpoint. If the API does not return the correct image, create a private `$XDG_CONFIG_HOME/xattendo/avatar.json` (default `~/.config/xattendo/avatar.json`) with mode 600 and this format:
 

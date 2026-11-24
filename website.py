@@ -85,6 +85,53 @@ def session_status():
     return {'attendo': attendo, 'intra': intra, 'active': active, 'errors': errors}
 
 
+def session_details(day):
+    start, end = campus_features.day_bounds(day)
+    payload = {'date': day.isoformat(), 'start': start.isoformat(), 'end': end.isoformat(),
+               'observed_through': min(end, datetime.now(campus_features.ZONE)).isoformat(),
+               'locations': None, 'locks': None, 'notes': []}
+    try:
+        locks = command_json('shared_history.py', ['list', '--json', '--date', day.isoformat()])
+        if isinstance(locks.get('periods'), list):
+            payload['locks'] = locks['periods']
+        payload['notes'].append('Screen-lock history contains observed records only.')
+    except (ValueError, OSError, subprocess.TimeoutExpired):
+        payload['notes'].append('Observed lock history unavailable.')
+    try:
+        payload['locations'], note = campus_features.locations(day, campus_features.current_login())
+        payload['notes'].append(note)
+    except (campus_features.APIError, OverflowError) as error:
+        payload['notes'].append(str(error))
+    return payload
+
+
+def live_rpc(method, params):
+    if method == 'session':
+        return session_status()
+    if method == 'health':
+        return {'pid': os.getpid()}
+    if method not in ('dashboard', 'profile', 'catalog', 'sessions'):
+        raise ValueError('Unknown live request.')
+    if session_status()['active'] is not True:
+        raise ValueError('Sign in to both campus services first.')
+    if method == 'profile':
+        return campus_features.profile_data()
+    if method == 'catalog':
+        cursus = params.get('cursus')
+        if type(cursus) is not int or not 0 < cursus < 10**9:
+            raise ValueError('Choose a valid cursus.')
+        return campus_features.catalog_data(cursus)
+    try:
+        day = date.fromisoformat(params.get('date', ''))
+        if day > datetime.now(campus_features.ZONE).date():
+            raise ValueError()
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError('Choose a valid past or current date.') from None
+    if method == 'dashboard':
+        return dashboard(day.isoformat(), refresh=params.get('refresh') is True)
+    return session_details(day)
+
+
 def live_sample():
     sessions = session_status()
     day = datetime.now(ZoneInfo('Africa/Casablanca')).date().isoformat()
@@ -117,7 +164,7 @@ class Handler(SimpleHTTPRequestHandler):
         except OSError:
             LIVE.unsubscribe()
             return
-        LIVE.serve(self.connection)
+        LIVE.serve(self.connection, live_rpc)
 
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
@@ -338,22 +385,7 @@ class Handler(SimpleHTTPRequestHandler):
             except (ValueError, OverflowError):
                 self.send_json({'error': 'Choose a valid past or current date.'}, 400)
                 return
-            payload = {'date': day.isoformat(), 'start': start.isoformat(), 'end': end.isoformat(),
-                       'observed_through': min(end, datetime.now(campus_features.ZONE)).isoformat(),
-                       'locations': None, 'locks': None, 'notes': []}
-            try:
-                locks = command_json('shared_history.py', ['list', '--json', '--date', day.isoformat()])
-                if isinstance(locks.get('periods'), list):
-                    payload['locks'] = locks['periods']
-                payload['notes'].append('Screen-lock history contains observed records only.')
-            except (ValueError, OSError, subprocess.TimeoutExpired):
-                payload['notes'].append('Observed lock history unavailable.')
-            try:
-                payload['locations'], note = campus_features.locations(day, campus_features.current_login())
-                payload['notes'].append(note)
-            except (campus_features.APIError, OverflowError) as error:
-                payload['notes'].append(str(error))
-            self.send_json(payload)
+            self.send_json(session_details(day))
         elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css'):
             super().do_GET()
         else:

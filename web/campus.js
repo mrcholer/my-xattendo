@@ -58,8 +58,8 @@ if(!c){catalogBox.append(el('p','Cursus information unavailable for these record
 const ctrl=new AbortController();catalogRequest=ctrl;
 catalogBox.append(el('p','Loading available projects…','v5-muted'));for(let i=0;i<3;i++){const sk=el('div','','skeleton');sk.style.margin='12px 0';catalogBox.append(sk)}
 try{
-const res=await fetch('/api/intra/catalog?cursus='+encodeURIComponent(c.id),{cache:'no-store',signal:ctrl.signal});const result=await res.json();
-if(!res.ok)throw Error(result.error||'Catalog unavailable');
+const result=await window.my42Live.request('catalog',{cursus:c.id},ctrl.signal);
+
 if(ctrl.signal.aborted||catalogRequest!==ctrl||main.hidden||main.dataset.view!=='profile'||api.read().prefs.privacy||result.login!==d.login)return;
 const ids=new Set(registered.map(x=>x.project_id).filter(Number.isInteger)),slugs=new Set(registered.map(x=>x.slug).filter(Boolean));
 const unregistered=(result.projects||[]).filter(x=>!ids.has(x.id)&&!slugs.has(x.slug));
@@ -89,9 +89,11 @@ if(!rows.children.length){const tr=el('tr'),td=el('td','No available interval re
 }
 async function load(v){clear();if(main.hidden||api.read().prefs.privacy){profile.textContent='Privacy mode is on.';status.textContent='Privacy mode is on.';return}
 const ctrl=new AbortController();request=ctrl;const b=$(v==='profile'?'v7-profile-refresh':'v7-session-refresh');b.disabled=true;const target=v==='profile'?profile:status;target.textContent='Loading…';window.xattendoUI?.campusBusy(v,true);
-try{const response=await fetch(v==='profile'?'/api/intra/profile':'/api/intra/sessions?date='+encodeURIComponent(date.value),{cache:'no-store',signal:ctrl.signal});const d=await response.json();if(!response.ok)throw Error(d.error||'Request failed');if(request!==ctrl||main.hidden||api.read().prefs.privacy)return;if(v==='profile')profileView(d);else sessionView(d)}
+try{const d=await window.my42Live.request(v==='profile'?'profile':'sessions',v==='profile'?{}:{date:date.value},ctrl.signal);if(request!==ctrl||main.hidden||api.read().prefs.privacy)return;if(v==='profile')profileView(d);else sessionView(d)}
 catch(e){if(request===ctrl&&!ctrl.signal.aborted)target.textContent=e.message}finally{if(request===ctrl){request=null;b.disabled=false;window.xattendoUI?.campusBusy(v,false)}}}
 function route(){const s=api.read(),v=main.dataset.view,active=!main.hidden&&['profile','sessions'].includes(v);const next=active?[v,s.account,s.prefs.privacy].join('|'):'';if(next===key)return;key=next;if(!active){clear();view='';return}if(v==='sessions'){date.max=s.today;if(view!==v||!date.value)date.value=s.reportData?.date||s.today}view=v;load(v)}
 $('v7-profile-refresh').onclick=()=>load('profile');$('v7-session-refresh').onclick=()=>load('sessions');date.onchange=()=>date.value&&date.value<=api.read().today&&load('sessions');
-new MutationObserver(route).observe(main,{attributes:true,attributeFilter:['data-view','hidden']});new MutationObserver(route).observe(document.documentElement,{attributes:true,attributeFilter:['class']});setInterval(route,1500);route();
+new MutationObserver(route).observe(main,{attributes:true,attributeFilter:['data-view','hidden']});new MutationObserver(route).observe(document.documentElement,{attributes:true,attributeFilter:['class']});window.addEventListener('my42:state',route);
+let lastLive=0;
+window.addEventListener('my42:snapshot',()=>{route();if(!request&&!main.hidden&&!api.read().prefs.privacy&&((view==='sessions'&&date.value===api.read().today&&Date.now()-lastLive>60000)||(view==='profile'&&Date.now()-lastLive>300000))){lastLive=Date.now();load(view)}});route();
 })();

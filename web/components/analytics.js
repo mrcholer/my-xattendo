@@ -92,8 +92,7 @@
       else {
         const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
         const day=`${parts.year}-${parts.month}-${parts.day}`;
-        const response=await fetch(`/api/dashboard?date=${encodeURIComponent(day)}${force?'&refresh=1':''}`,{cache:'no-store',signal:controller.signal});
-        data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to load attendance.');
+        data=await window.my42Live.request('dashboard',{date:day,refresh:force},controller.signal);
       }
       if(request!==controller||!active)return;
       if(!data.report)throw new Error(data.errors?.[0]||'Attendo did not return a report.');
