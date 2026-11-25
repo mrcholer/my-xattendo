@@ -1,4 +1,4 @@
-const CACHE='my42-shell-17';
+const CACHE='my42-shell-18';
 const SHELL=['/index.html','/style.css','/app.js','/theme.js','/campus.js','/ui.js','/home.js','/components/dialog.js','/components/navigation.js','/components/analytics.js','/components/preferences.js','/components/tools.js','/components/locks.js','/components/avatar.js','/components/live.js','/components/home.css','/components/layout.css','/components/projects.js','/components/activity.js','/components/topnav.js','/components/workspace.css','/components/studio.js','/components/archive.js','/components/studio.css','/components/sidebar.css','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith('xattendo-v6-shell-') || key.startsWith('my42-shell-'))&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});

@@ -32,6 +32,9 @@ html.v5-collapsed{--my42-side-width:72px}
 #sidebar :is(a,button):focus-visible{outline:2px solid var(--logged);outline-offset:-2px}
 #my42-sidebar-scrim{display:none}
 @media(min-width:851px){
+#overview>header #my42-nav-toggle,#overview>header .my42-wordmark{display:none}
+#overview>header>.breadcrumb{display:flex;align-items:center;gap:8px;min-width:0}
+
 html.v5-collapsed #sidebar .my42-side-brand{display:none}
 html.v5-collapsed #sidebar .my42-side-head{justify-content:center}
 html.v5-collapsed #sidebar .my42-side-toggle .icon{transform:rotate(180deg)}

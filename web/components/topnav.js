@@ -10,7 +10,7 @@ function state(){
 }
 function closeDrawer(restore=false){if(!open())return;root.classList.remove('my42-mobile-open');state();if(restore&&!main.hidden)toggle.focus({preventScroll:true})}
 function toggleDrawer(){if(open()){closeDrawer(true);return}root.classList.add('my42-mobile-open');state();collapse.focus({preventScroll:true})}
-toggle.onclick=()=>{if(mobile.matches)toggleDrawer();else collapse.click()};
+toggle.onclick=()=>{if(mobile.matches)toggleDrawer()};
 collapse.addEventListener('click',e=>{if(mobile.matches){e.preventDefault();e.stopImmediatePropagation();closeDrawer(true)}},true);
 scrim.onclick=()=>closeDrawer(true);
 $('my42-search-button').onclick=()=>$('v5-command-trigger').click();
