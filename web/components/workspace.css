@@ -18,35 +18,6 @@
 .my42-menu a,.my42-menu button{display:block;text-align:left;width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-decoration:none;font-size:12px}
 .my42-menu a:hover,.my42-menu button:hover{background:var(--hover)}
 @keyframes my42-pop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
-@media(min-width:851px){
-#sidebar{transition:width .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1);overflow-x:hidden}
-#overview{transition:margin-left .28s cubic-bezier(.2,.8,.2,1)}
-#sidebar .nav{justify-content:flex-start!important;gap:10px!important;padding:10px 12px!important;white-space:nowrap;overflow:hidden}
-#sidebar .nav .icon{flex:0 0 17px}
-#sidebar .nav-label,#sidebar .repo-support span,#sidebar .space-label,#sidebar .sidebar-bottom,#sidebar .v5-command-trigger span span,#sidebar .v5-command-trigger kbd{display:block!important;opacity:1;transition:opacity .16s ease,transform .23s ease,max-width .28s ease;overflow:hidden;max-width:180px;white-space:nowrap}
-html.v5-collapsed #sidebar .nav-label,html.v5-collapsed #sidebar .repo-support span,html.v5-collapsed #sidebar .space-label,html.v5-collapsed #sidebar .sidebar-bottom,html.v5-collapsed #sidebar .v5-command-trigger span span,html.v5-collapsed #sidebar .v5-command-trigger kbd{opacity:0;max-width:0;transform:translateX(-9px);pointer-events:none}
-#sidebar .v5-brand-row{min-height:38px}
-#sidebar #v5-collapse{flex-shrink:0;transition:transform .28s ease}
-html.v5-collapsed #sidebar #v5-collapse{transform:rotate(180deg)}
-html.v5-collapsed #sidebar .v5-brand-row{justify-content:center}
-html.v5-collapsed #sidebar .nav{padding:10px 14px!important;gap:0!important}
-html.v5-collapsed #sidebar .nav-label{width:0!important}
-html.v5-collapsed #sidebar .repo-support{justify-content:center}
-html.v5-collapsed #sidebar .space-label{height:12px;margin-block:8px}
-}
-@media(max-width:850px){
-#sidebar:not([hidden]){position:fixed;inset:0 auto 0 0;z-index:50;width:min(260px,82vw);height:100dvh;min-height:0;display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:4px;padding:18px 12px;background:var(--surface);border-right:1px solid var(--border);border-bottom:0;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;visibility:hidden;overflow-y:auto;box-shadow:12px 0 40px #0004}
-html.my42-mobile-open #sidebar:not([hidden]){transform:translateX(0);visibility:visible}
-#sidebar .nav{order:0;flex:none;justify-content:flex-start;padding:11px 12px;gap:10px}
-#sidebar .nav-label,#sidebar .space-label{display:block!important}
-#sidebar .v5-brand-row{display:flex!important;width:100%;margin-bottom:10px}
-#sidebar .v5-brand-row .brand{display:flex!important}
-#sidebar #v5-collapse{display:none}
-#sidebar .repo-support{order:1;margin-top:auto}
-#overview{margin-left:0!important;padding-bottom:20px}
-#overview>header{min-height:58px;padding-inline:12px}
-.my42-wordmark{font-size:18px}
-}
 @media(max-width:420px){#overview>header{gap:6px}#overview>header .header-actions{gap:4px}#my42-live-state{font-size:10px;padding:4px 6px}#my42-search-button{display:none}}
 .my42-grid>.my42-heat{grid-column:1/-1}
 .my42-grid>.my42-projects{grid-column:span 6;grid-row:span 2}

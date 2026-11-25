@@ -1,4 +1,4 @@
-const navigation = [...document.querySelectorAll('.sidebar .nav')];
+const navigation = [...document.querySelectorAll('#sidebar .my42-side-link[data-view]')];
 function activateSection(hash) {
   const selected = navigation.find(link => link.hash === hash) || navigation[0];
   for (const link of navigation) {

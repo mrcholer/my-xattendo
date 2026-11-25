@@ -1,6 +1,6 @@
 (() => {
   const main = document.getElementById('overview');
-  const links = [...document.querySelectorAll('#sidebar .nav[data-view]')];
+  const links = [...document.querySelectorAll('#sidebar .my42-side-link[data-view]')];
   const pages = {
  profile:["Projects","Your academic progress, registrations and Piscines.","Projects"],
  sessions:["Session activity","Review location intervals and screen locks.","Daily timeline"],
