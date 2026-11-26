@@ -35,10 +35,9 @@ def live_timer(snapshot, now=None, read=read_state):
     if day != datetime.fromtimestamp(now, ZONE).date().isoformat() or base is None or not 0 <= now-base <= MAX_AGE:
         result['state'] = 'stale'
         return result
-    proof = snapshot.get('live_clock') or {}
-    if (not proof.get('active') or not seconds(proof.get('verified_at'))
-            or not 0 <= now-proof['verified_at'] <= MAX_AGE
-            or not seconds(proof.get('start')) or proof['start'] > base
+    # Extrapolate only fresh Intra totals while the matching local lock state
+    # is readable. This is a local estimate, not official recorded attendance.
+    if (not isinstance(login, str) or not login
             or report.get('attendo_source') != '42_intra_locations'
             or not all(seconds(result[k]) for k in ('logged_seconds', 'location_seconds', 'locked_seconds'))):
         result['state'] = 'unverified'

@@ -9,8 +9,7 @@ class TimerTests(unittest.TestCase):
         self.snapshot = {'sessions': {'active': True}, 'dashboard': {'report': {
             'date': '2026-11-26', 'username': 'student', 'accounted_through': datetime.fromtimestamp(self.base, ZONE).isoformat(),
             'logged_seconds': 100, 'attendo_seconds': 150, 'locked_seconds': 50, 'attendo_source': '42_intra_locations',
-            'attendo_recorded_seconds': 20, 'attendance_goal': {'daily_seconds': 200}}},
-            'live_clock': {'active': True, 'start': self.base - 1000, 'verified_at': self.base}}
+            'attendo_recorded_seconds': 20, 'attendance_goal': {'daily_seconds': 200}}}}
     def tick(self, intervals=(), now=None):
         return live_timer(self.snapshot, self.now if now is None else now, lambda *_: intervals)
     def test_unlocked(self):
@@ -25,8 +24,12 @@ class TimerTests(unittest.TestCase):
         self.assertEqual(self.tick([(start,self.now)], self.now+1)['logged_seconds'], 108)
     def test_overlapping_locks_not_double_counted(self):
         self.assertEqual(self.tick([(self.now-5,self.now-2),(self.now-4,self.now-1)])['locked_seconds'],54)
-    def test_missing_proof(self):
-        self.snapshot['live_clock'] = {}
+    def test_no_api_proof_required(self):
+        self.assertNotIn('live_clock', self.snapshot)
+        self.assertEqual(self.tick()['state'],'running')
+        self.assertEqual(self.tick()['logged_seconds'],110)
+    def test_invalid_source(self):
+        self.snapshot['dashboard']['report']['attendo_source'] = 'attendo_recorded'
         self.assertEqual(self.tick()['state'],'unverified')
         self.assertEqual(self.tick()['logged_seconds'],100)
     def test_stale(self):
