@@ -4,7 +4,7 @@
 
 **Your 42 campus profile, attendance and projects — in one local dashboard.**
 
-![Version](https://img.shields.io/badge/version-V9.3-a99bf5)
+![Version](https://img.shields.io/badge/version-Live%20Workspace-a99bf5)
 ![Platform](https://img.shields.io/badge/platform-Linux-33353d)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![Frontend](https://img.shields.io/badge/frontend-Vanilla%20JS-F7DF1E)
@@ -15,19 +15,19 @@
 
 My 42 is a local campus companion for 1337 students, built on the original [Attendo project by Mohamed Nasih](https://github.com/mohamednasih/attendo). It combines Attendo records, 42 Intra academic information and observed workstation locks in an Intra-inspired interface.
 
-## Live updates (V9.3)
+## Live updates
 
-The dashboard connects to the local WebSocket endpoint `/api/live` automatically. A shared server loop checks campus sessions and fetches today's attendance, then pushes snapshots to open tabs. The loop waits 30 seconds between completed fetches; actual timing depends on Attendo and Intra latency. The header displays the live connection state. If the socket disconnects, the app reconnects automatically without an HTTP polling fallback. Attendance, session checks, history, analytics, profile and project catalog use WebSocket messages. Open profile/project views update on incoming live snapshots at a slower cadence to limit upstream API calls. Assets, avatar image bytes and explicit settings changes retain HTTP. The GNOME and terminal integrations continue their own local collection. The socket accepts bounded, allowlisted read requests from same-origin localhost connections; no extra port or dependency is required.
+The dashboard connects to the local WebSocket endpoint `/api/live` automatically. A shared server loop checks campus sessions and fetches today's attendance, then pushes snapshots to open tabs. The loop waits 30 seconds between completed full snapshots; actual timing depends on Attendo and Intra latency. A separate server-side timer pushes lightweight updates every second using fresh Intra totals and matching local lock information. The live estimate pauses during observed locks and when source data becomes stale. Official Attendo records stay separate. The header displays the live connection state. If the socket disconnects, the app reconnects automatically without an HTTP polling fallback. Attendance, session checks, history, analytics, profile and project catalog use WebSocket messages. Open profile/project views update on incoming live snapshots at a slower cadence to limit upstream API calls. Assets, avatar image bytes and explicit settings changes retain HTTP. The GNOME and terminal integrations continue their own local collection. The socket accepts bounded, allowlisted read requests from same-origin localhost connections; no extra port or dependency is required.
 
-## What's new in V9
+## Current workspace
 
-- A profile-first overview with campus identity, avatar, cursus selector and academic statistics.
-- An aligned, responsive card grid that prioritizes attendance without duplicating the old dashboard below it.
-- Six main navigation sections, with related tools grouped into tabs.
-- A local avatar endpoint retrieves your Intra profile image using the configured 42 API connection, tries alternate image sizes and keeps a short in-memory cache; initials appear if no image is available.
-- Improved avatar URL handling, smaller project-catalog requests and a previous-period chart fallback when there is no current period.
-- Separate frontend components for navigation, analytics, preferences, dialogs, tools and lock history.
-- Updated PWA asset cache.
+- Profile-first Overview with a full-width profile banner, cursus selector and academic statistics.
+- Minimal attendance clock with a 36-segment daily progress bar and a direct Focus Mode shortcut.
+- Compact Attendo connection card stacked above a flexible Python Piscine card.
+- Yearly campus activity heatmap, project search and filters, grades, local project notes and GitHub links.
+- Animated sidebar-only page navigation, mobile drawer and configurable card sizes, order and visibility.
+- Optional SQLite attendance archive, shared backend cache and a native WebSocket Mini timer.
+- Conservative registration-window checks: Python module flags alone do not indicate a Piscine opening.
 
 ## Features
 
@@ -42,12 +42,20 @@ The dashboard connects to the local WebSocket endpoint `/api/live` automatically
 
 The interface supports dark, light and system themes, a collapsible sidebar, **Ctrl+K** quick actions, responsive layouts, loading placeholders and optional offline snapshots.
 
-## Screenshots
+## Dashboard preview
+
+![Current My 42 Overview layout](docs/screenshots/overview-current.svg)
+
+*Current source-based layout illustration with fictional demo values. This is not a live browser screenshot or actual student information.*
+
+The preview reflects the current sidebar, segmented attendance timer, stacked Attendo/Python Piscine cards, activity heatmap and project workspace.
+
+### Earlier screenshots
 
 <details>
 <summary>View earlier dashboard previews (demo data)</summary>
 
-These images show the earlier Xattendo interface, before the V9 layout refactor. They are retained to illustrate existing tools, not presented as current V9 screenshots.
+These images show the earlier Xattendo interface, before the current workspace refactor. They are retained only as historical captures.
 
 ![Earlier overview](docs/screenshots/overview.webp)
 
@@ -159,6 +167,16 @@ Alternatively, provide `INTRA_API_TOKEN` in the server environment. Manual token
 
 See the [official 42 API documentation](https://api.intra.42.fr/apidoc/2.0.html).
 
+## My 42 Mini
+
+Launch the optional native floating attendance timer using:
+
+```bash
+make mini
+```
+
+Requires existing Python GTK 3 bindings. Mini uses the local WebSocket connection and supports compact and detailed views, adjustable opacity and always-on-top mode.
+
 ## GNOME extension
 
 The GNOME Shell 42 extension displays attendance, daily progress, recorded time and screen locks in the desktop top bar.
@@ -204,7 +222,12 @@ my-42/
 │       ├── home.css        # Overview layout
 │       └── layout.css      # Navigation and attendance layout
 ├── gnome-extension/       # GNOME Shell 42 integration
-├── website.py             # Loopback HTTP server and API routes
+├── website.py             # Loopback HTTP and WebSocket server
+├── live_updates.py        # Shared WebSocket event hub
+├── live_timer.py          # One-second local attendance estimates
+├── rpc_cache.py           # Bounded request cache
+├── attendance_archive.py  # Opt-in SQLite attendance archive
+├── mini.py                # Native floating timer
 ├── daily.py               # Attendance calculations
 ├── attendo_client.py      # Attendo integration
 ├── intra_client.py        # Intra location integration
@@ -260,4 +283,4 @@ My 42 extends [Mohamed Nasih's Attendo](https://github.com/mohamednasih/attendo)
 
 The original project uses [CommitGen](https://github.com/mohamednasih/commitgen-project) for commit messages.
 
-**V9 status:** the component refactor and UI changes are committed; live campus, browser and GNOME compatibility still require workstation testing.
+**Status:** current workspace changes are committed. The README preview is a layout illustration; live campus, browser and GNOME compatibility still require workstation testing.
