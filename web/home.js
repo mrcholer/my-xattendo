@@ -22,7 +22,7 @@ function row(name,value,state=''){const n=el('div','','my42-row'),p=el('span',va
 function blank(id,message){$(id).replaceChildren(el('p',message,'my42-note'))}
 function skeleton(id){const n=el('div','','my42-loading');n.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const l=el('span','','skeleton');l.style.setProperty('--w',(90-i*15)+'%');n.append(l)}$(id).replaceChildren(n)}
 function abort(){request?.abort();catalogRequest?.abort();request=catalogRequest=null}
-function clear(){resetAttendance();window.my42Projects.clear();abort();profile=catalog=course=null;lastFetch=0;signature='';select.replaceChildren(new Option('Select cursus',''));select.disabled=true;for(const id of ['my42-level','my42-wallet','my42-points','my42-validated','my42-net','my42-period','my42-locks'])set(id,'—');for(const id of ['my42-level-bar','my42-period-bar'])$(id).style.width='0%';for(const id of ['my42-project-list','my42-open-list','my42-results','my42-chart','my42-updates'])$(id).replaceChildren();set('my42-name','Your 42 profile');set('my42-login','Campus identity unavailable');set('my42-avatar','42');set('my42-profile-status','');set('my42-sync-user','Campus account');set('my42-sync-note','Waiting for attendance data.');set('my42-target',' / —');set('my42-python-note','Registration availability unknown.');pill('my42-python-state','Unknown');pill('my42-sync-state','Checking');$('my42-intra-link').href='https://profile.intra.42.fr/'}
+function clear(){resetAttendance();window.my42Projects.clear();abort();profile=catalog=course=null;lastFetch=0;signature='';select.replaceChildren(new Option('Select cursus',''));select.disabled=true;for(const id of ['my42-level','my42-wallet','my42-points','my42-validated','my42-net','my42-period','my42-locks'])set(id,'—');for(const id of ['my42-level-bar','my42-period-bar'])$(id).style.width='0%';for(const id of ['my42-project-list','my42-open-list','my42-results','my42-chart','my42-updates'])$(id).replaceChildren();set('my42-name','Your 42 profile');set('my42-login','Campus identity unavailable');set('my42-avatar','42');set('my42-profile-status','');set('my42-sync-user','Campus account');set('my42-sync-note','Waiting for attendance data.');set('my42-target',' / —');set('my42-python-note','Registration availability unknown.');$('my42-python-details').replaceChildren();$('my42-python-details').hidden=true;pill('my42-python-state','Unknown');pill('my42-sync-state','Checking');$('my42-intra-link').href='https://profile.intra.42.fr/'}
 function isCurrent(){return !main.hidden&&main.dataset.view==='overview'&&!api.read().prefs.privacy}
 function projectRows(){
  const p=profile?.profile;
@@ -44,14 +44,22 @@ function catalogRows(){
  const opened=unregistered.filter(x=>x.availability==='open'&&!/python/i.test(x.name+' '+(x.slug||'')));
  const target=$('my42-open-list');target.replaceChildren();for(const x of opened.slice(0,5))target.append(row(x.name,'Open','ok'));if(!opened.length)blank('my42-open-list',catalog?'No confirmed open registrations.':'Registration catalog unavailable.');
  const python=all.filter(x=>/python/i.test(x.name+' '+(x.slug||'')));
- const enrolled=registered.some(x=>/python/i.test(x.name+' '+(x.slug||'')));
- const state=enrolled?'Registered':python.some(x=>x.availability==='open')?'Open':python.length&&python.every(x=>x.availability==='closed')?'Not open':'Unknown';
- pill('my42-python-state',state,state==='Open'?'ok':state==='Not open'?'closed':enrolled?'active':'');
- set('my42-python-note',enrolled?'You have Python project registrations.':state==='Open'?'A matching project session is open. Personal prerequisites may apply.':state==='Not open'?'No matching Python project session is open.':'Opening status is not confirmed by the API.');
+ const personal=registered.filter(x=>/python/i.test(x.name+' '+(x.slug||'')));
+ const enrolled=personal.length>0,validated=personal.filter(x=>x.validated===true).length;
+ const running=personal.some(x=>x.validated!==true&&x.status==='in_progress');
+ const finished=enrolled&&personal.every(x=>x.validated===true||x.status==='finished');
+ const available=python.filter(x=>x.availability==='open'&&!ids.has(x.id)&&!slugs.has(x.slug));
+ const state=running?'In progress':finished?'Results':enrolled?'Registered':available.length?'Open':catalog?.complete&&python.length&&python.every(x=>x.availability==='closed')?'Not open':'Unknown';
+ pill('my42-python-state',state,state==='Open'||finished?'ok':state==='Not open'?'closed':enrolled?'active':'');
+ set('my42-python-note',running?'Your registered Python projects are in progress.':finished?'Results for your registered Python projects.':enrolled?'Your registered Python projects.':state==='Open'?'Registration is available for matching projects. Personal prerequisites may apply.':state==='Not open'?'No matching Python project session is open.':'Opening status is not confirmed by the API.');
+ const details=$('my42-python-details');details.replaceChildren();
+ if(enrolled){details.append(el('div',validated+' / '+personal.length+' registered Python projects validated','my42-python-summary'));const track=el('div','','my42-progress'),bar=el('i');bar.style.width=(100*validated/personal.length)+'%';track.append(bar);details.append(track);for(const x of personal.slice(0,4))details.append(row(x.name,x.validated===true?'Validated':x.status==='finished'?'Finished':(x.status||'Registered').replace(/_/g,' '),x.validated===true?'ok':'active'));if(personal.length>4)details.append(el('p','+'+(personal.length-4)+' more in Projects','my42-note'))}
+ else if(available.length){details.append(el('div',available.length+' confirmed open'+(catalog?.complete?'':' (partial catalog)'),'my42-python-summary'));for(const x of available.slice(0,4))details.append(row(x.name,'Open','ok'));if(available.length>4)details.append(el('p','+'+(available.length-4)+' more in Projects','my42-note'))}
+ details.hidden=!details.children.length;
 }
 async function loadCatalog(){
  catalogRequest?.abort();catalog=null;projectRows();if(!course){catalogRows();return}
- skeleton('my42-open-list');pill('my42-python-state','Checking');set('my42-python-note','Checking registration availability…');
+ skeleton('my42-open-list');$('my42-python-details').replaceChildren();$('my42-python-details').hidden=true;pill('my42-python-state','Checking');set('my42-python-note','Checking registration availability…');
  const ctrl=new AbortController();catalogRequest=ctrl;
  try{const data=await window.my42Live.request('catalog',{cursus:course.id},ctrl.signal);if(ctrl.signal.aborted||catalogRequest!==ctrl||!isCurrent()||data.login!==profile?.login)return;catalog=data;catalogRows()}
  catch(e){if(!ctrl.signal.aborted&&catalogRequest===ctrl&&isCurrent()){catalogRows();blank('my42-open-list',e.message)}}

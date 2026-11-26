@@ -7,3 +7,26 @@ html[data-studio-accent=custom]{--logged:var(--studio-accent)!important;--v6-acc
 @media(max-width:1300px){#overview .my42-grid>.my42-card{grid-column:span max(6,var(--studio-span,6))}}
 @media(max-width:700px){#overview .my42-grid>.my42-card{grid-column:1/-1}}
 #my42-ws-diagnostics{white-space:pre-wrap;font-variant-numeric:tabular-nums}
+
+
+/* Default Overview: attendance and a compact connection / flexible Piscine stack.
+   Custom card widths and ordering can opt out of the grouped layout. */
+#overview .my42-attendance-block{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;min-width:0}
+#overview .my42-attendance-stack{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+#overview .my42-attendance-block.my42-attendance-single{grid-template-columns:minmax(0,1fr)}
+#overview .my42-attendance-block .my42-card{grid-column:auto;grid-row:auto;width:100%;min-width:0;border-radius:var(--studio-radius,12px)}
+#overview .my42-attendance-block [hidden],#overview .my42-attendance-block[hidden],#overview .my42-python-details[hidden]{display:none!important}
+#overview .my42-attendance-stack .my42-sync{flex:0 0 auto;gap:6px}
+#overview .my42-attendance-stack .my42-sync .my42-title{margin-bottom:4px}
+#overview .my42-attendance-stack .my42-sync .my42-note{margin:2px 0}
+#overview .my42-attendance-stack .my42-sync .my42-actions{margin-top:5px}
+#overview .my42-attendance-stack .my42-python{flex:1 0 auto;gap:10px}
+#overview .my42-attendance-stack .my42-python .my42-title{margin-bottom:0}
+#overview .my42-attendance-stack .my42-python p{flex:0 0 auto;margin:0;color:var(--secondary)}
+#overview .my42-attendance-stack .my42-python>a.button{margin-top:auto}
+#overview .my42-attendance-stack.my42-stack-single>.my42-card:not([hidden]){flex:1 0 auto}
+.my42-python-details{display:grid;gap:8px;min-width:0}
+.my42-python-details .my42-row{min-height:0;padding:7px 0}
+.my42-python-summary{font-size:12px;font-weight:600;color:var(--secondary)}
+.my42-python-details .my42-progress{margin:0}
+@media(max-width:1050px){#overview .my42-attendance-block{grid-template-columns:minmax(0,1fr)}#overview .my42-attendance-stack .my42-python{flex:0 0 auto}}
