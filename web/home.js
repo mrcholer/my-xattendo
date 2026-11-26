@@ -45,7 +45,7 @@ function catalogRows(){
  const ids=new Set(registered.map(x=>x.project_id).filter(Number.isInteger)),slugs=new Set(registered.map(x=>x.slug).filter(Boolean));
  const all=catalog?.projects||[],unregistered=all.filter(x=>!ids.has(x.id)&&!slugs.has(x.slug));
  const opened=unregistered.filter(x=>x.availability==='open'&&!/python/i.test(x.name+' '+(x.slug||'')));
- const target=$('my42-open-list');target.replaceChildren();for(const x of opened.slice(0,5))target.append(row(x.name,'Open','ok'));if(!opened.length)blank('my42-open-list',catalog?'No confirmed open registrations.':'Registration catalog unavailable.');
+ const target=$('my42-open-list');target.replaceChildren();for(const x of opened.slice(0,5))target.append(row(x.name,'Check eligibility',''));if(!opened.length)blank('my42-open-list',catalog?'No matching registration windows.':'Registration catalog unavailable.');
  const python=all.filter(x=>/python/i.test(x.name+' '+(x.slug||'')));
  const personal=registered.filter(x=>/python/i.test(x.name+' '+(x.slug||'')));
  const enrolled=personal.length>0,validated=personal.filter(x=>x.validated===true).length;
