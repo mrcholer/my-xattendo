@@ -181,12 +181,15 @@ def live_sample():
     login = report.get('username')
     if login and report.get('attendo_source') == '42_intra_locations' and (not os.environ.get('INTRA_LOGIN') or os.environ['INTRA_LOGIN'] == login):
         try:
-            rows, _ = campus_features.locations(date.fromisoformat(day), login)
+            from urllib.parse import quote
+            access = campus_features.token()
+            rows = campus_features.api_get('users/' + quote(login, safe='') + '/locations', access,
+                                            {'sort': '-begin_at', 'page[size]': 10, 'page[number]': 1}) if access else []
             host = platform.node().partition('.')[0].lower()
-            active = next((row for row in (rows or []) if row.get('ongoing') is True
-                           and host and (row.get('host') or '').partition('.')[0].lower() == host), None)
+            active = next((row for row in campus_features.objects(rows) if 'end_at' in row and row['end_at'] is None
+                           and host and isinstance(row.get('host'), str) and row['host'].partition('.')[0].lower() == host), None)
             if active:
-                start = stamp(active.get('start'))
+                start = stamp(active.get('begin_at'))
                 if start is not None:
                     proof = {'active': True, 'start': start, 'verified_at': time.time()}
         except (ValueError, OSError, OverflowError):

@@ -85,12 +85,13 @@ function start(onSnapshot){
  watch=setInterval(()=>{
   if(!socket)return;
   const now=Date.now();
+  if(timerAt&&now-timerAt>=3500)setTimer(null);
   if(now-lastMessage>25000){socket.close();return;}
   if(lastSample&&now-lastSample>=100000)status('Waiting for fresh data','connecting');
- },8000);
+ },1000);
  window.addEventListener('online',()=>{if(!socket&&!stopped)connect();});
- window.addEventListener('pagehide',()=>{stopped=true;clearTimeout(retry);clearInterval(watch);socket?.close();socket=null;for(const id of [...pending.keys()])settle(id,Error('Page closed.'));});
- window.addEventListener('pageshow',e=>{if(e.persisted&&stopped){stopped=false;connect();watch=setInterval(()=>{if(socket&&Date.now()-lastMessage>25000)socket.close();},8000);}});
+ window.addEventListener('pagehide',()=>{stopped=true;setTimer(null);clearTimeout(retry);clearInterval(watch);socket?.close();socket=null;for(const id of [...pending.keys()])settle(id,Error('Page closed.'));});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&stopped){stopped=false;connect();watch=setInterval(()=>{if(timerAt&&Date.now()-timerAt>=3500)setTimer(null);if(socket&&Date.now()-lastMessage>25000)socket.close();},1000);}});
 }
 window.my42Live=Object.freeze({start,healthy,request,timerFor,diagnostics:()=>({state:socket?.readyState===WebSocket.OPEN?'connected':'disconnected',pending:pending.size,age:lastMessage?Math.round((Date.now()-lastMessage)/1000):'—'})});
 })();
