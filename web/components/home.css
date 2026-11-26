@@ -99,3 +99,44 @@
 .my42-avatar img[hidden],.v7-avatar img[hidden]{display:none!important}
 
 #avatar-settings{margin-bottom:16px}#avatar-settings label{display:block;font-size:12px;margin:12px 0 6px}#avatar-file{display:block;max-width:100%;font:inherit;color:var(--secondary)}#avatar-file::file-selector-button{padding:8px 12px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink);margin-right:10px;cursor:pointer}#avatar-settings .v6-actions{margin-top:12px}
+
+
+/* Minimal developer-style attendance card */
+.my42-attendance-minimal{container-type:inline-size;gap:14px}
+.my42-attendance-minimal .my42-title{margin:0}
+.my42-attendance-connection{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);white-space:nowrap}
+.my42-attendance-connection::before{content:"";height:6px;width:6px;border-radius:50%;background:currentColor}
+.my42-attendance-connection[data-state=live]{color:var(--recorded)}
+.my42-attendance-connection[data-state=stale]{color:var(--locked)}
+.my42-attendance-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.my42-attendance-time{min-width:0}
+.my42-attendance-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:7px;text-transform:uppercase;letter-spacing:.065em;font-size:10px;font-weight:650;color:var(--muted)}
+#my42-day{font-size:10px;color:var(--secondary);letter-spacing:0;text-transform:none;font-weight:500;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+#my42-net{display:block;font-size:clamp(29px,7.8cqi,50px);line-height:1.15;letter-spacing:-.055em;font-variant-numeric:tabular-nums;font-weight:720;margin:5px 0;color:var(--logged);white-space:nowrap}
+.my42-attendance-remaining{font-size:12px;color:var(--muted);line-height:1.4}
+#my42-remaining{color:var(--secondary);font-weight:600;font-variant-numeric:tabular-nums}
+.my42-attendance-percent{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+#my42-day-percent{font-size:clamp(22px,5.5cqi,34px);font-weight:700;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+.my42-attendance-percent>span{font-size:11px;color:var(--muted);margin-top:5px}
+.my42-segmented{display:grid;grid-template-columns:repeat(36,minmax(0,1fr));gap:3px;height:14px;flex:none;margin-top:2px}
+.my42-segmented>span{display:block;min-width:0;overflow:hidden;border-radius:2px;background:var(--border)}
+.my42-segmented i{display:block;height:100%;width:0;background:var(--logged);transition:width .3s ease;border-radius:2px}
+.my42-attendance-scale{display:flex;align-items:center;justify-content:space-between;margin-top:-9px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.my42-attendance-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--border);padding-top:13px}
+.my42-attendance-metrics>div{min-width:0}
+.my42-attendance-metrics span{display:block;color:var(--muted);font-size:11px}
+.my42-attendance-metrics strong{display:block;font-size:clamp(14px,4.2cqi,21px);font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#my42-recorded{color:var(--recorded)}
+#my42-locks{color:var(--locked)}
+.my42-period-panel{padding:11px 13px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
+.my42-period-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.my42-period-heading>div{font-variant-numeric:tabular-nums}
+#my42-period{color:var(--ink);font-weight:650}
+.my42-period-panel .my42-progress{height:5px;margin:9px 0 0}
+.my42-attendance-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:auto}
+.my42-attendance-actions a{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;color:var(--logged);text-decoration:none;padding:3px 0}
+.my42-attendance-actions a:hover{text-decoration:underline}
+.my42-attendance-actions .icon{width:15px;height:15px}
+@container(max-width:250px){.my42-attendance-hero{flex-wrap:wrap}.my42-attendance-percent{flex-direction:row;align-items:baseline;gap:6px}.my42-attendance-metrics{gap:5px}.my42-segmented{gap:2px}.my42-attendance-actions a{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.my42-segmented i{transition:none}}
+html.v6-reduce .my42-segmented i,html.v6-reduce #my42-period-bar{transition:none}

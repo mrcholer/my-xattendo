@@ -5,6 +5,15 @@ if(!home||!api)return;
 const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 const fmt=n=>valid(n)?Math.floor(n/3600)+'h '+String(Math.floor(n%3600/60)).padStart(2,'0')+'m':'—';
 const set=(id,v)=>{$(id).textContent=v};
+function clock(n){if(!valid(n))return '—';const t=Math.floor(n);return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')}
+const progress=(value,target)=>valid(value)&&valid(target)&&target>0?Math.min(100,100*value/target):null;
+function progressARIA(id,p){const e=$(id);if(p===null){e.removeAttribute('aria-valuenow');e.setAttribute('aria-valuetext','Unavailable')}else{e.setAttribute('aria-valuenow',String(Math.round(p)));e.setAttribute('aria-valuetext',Math.round(p)+'% completed')}}
+const segments=[...$('my42-day-bar').children];
+function dailyProgress(p){set('my42-day-percent',p===null?'—':Math.round(p)+'%');progressARIA('my42-day-bar',p);for(let i=0;i<segments.length;i++)segments[i].firstElementChild.style.width=(p===null?0:Math.min(100,Math.max(0,p*segments.length-i*100)))+'%'}
+function periodProgress(p){$('my42-period-bar').style.width=(p??0)+'%';progressARIA('my42-period-progress',p)}
+function attendanceStatus(s=api.read()){const badge=$('my42-attendance-connection'),d=s.reportData,r=d?.report,live=$('my42-live-state');let label='Waiting for data',state='waiting';if(!s.prefs.privacy&&r){if(d.date!==s.today){label='Historical';state='history'}else if(window.my42Live?.healthy()&&live?.textContent==='Live'){label='Live';state='live'}else{label='Last snapshot';state='stale'}}badge.dataset.state=state;badge.textContent=label}
+function resetAttendance(){for(const id of ['my42-net','my42-period','my42-locks','my42-recorded','my42-intra-total','my42-remaining'])set(id,'—');set('my42-day','Selected day');set('my42-day-goal','Target unavailable');set('my42-target',' / —');set('my42-period-label','Current period');set('my42-remaining-label','remaining');dailyProgress(null);periodProgress(null);const badge=$('my42-attendance-connection');badge.dataset.state='waiting';badge.textContent='Waiting for data'}
+
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
 let account=null,active=false,profile=null,course=null,catalog=null,request=null,catalogRequest=null,signature='',lastFetch=0;
 const select=$('my42-cursus');
@@ -13,7 +22,7 @@ function row(name,value,state=''){const n=el('div','','my42-row'),p=el('span',va
 function blank(id,message){$(id).replaceChildren(el('p',message,'my42-note'))}
 function skeleton(id){const n=el('div','','my42-loading');n.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const l=el('span','','skeleton');l.style.setProperty('--w',(90-i*15)+'%');n.append(l)}$(id).replaceChildren(n)}
 function abort(){request?.abort();catalogRequest?.abort();request=catalogRequest=null}
-function clear(){window.my42Projects.clear();abort();profile=catalog=course=null;lastFetch=0;signature='';select.replaceChildren(new Option('Select cursus',''));select.disabled=true;for(const id of ['my42-level','my42-wallet','my42-points','my42-validated','my42-net','my42-period','my42-locks'])set(id,'—');for(const id of ['my42-level-bar','my42-period-bar'])$(id).style.width='0%';for(const id of ['my42-project-list','my42-open-list','my42-results','my42-chart','my42-updates'])$(id).replaceChildren();set('my42-name','Your 42 profile');set('my42-login','Campus identity unavailable');set('my42-avatar','42');set('my42-profile-status','');set('my42-sync-user','Campus account');set('my42-sync-note','Waiting for attendance data.');set('my42-target','Target unavailable');set('my42-python-note','Registration availability unknown.');pill('my42-python-state','Unknown');pill('my42-sync-state','Checking');$('my42-intra-link').href='https://profile.intra.42.fr/'}
+function clear(){resetAttendance();window.my42Projects.clear();abort();profile=catalog=course=null;lastFetch=0;signature='';select.replaceChildren(new Option('Select cursus',''));select.disabled=true;for(const id of ['my42-level','my42-wallet','my42-points','my42-validated','my42-net','my42-period','my42-locks'])set(id,'—');for(const id of ['my42-level-bar','my42-period-bar'])$(id).style.width='0%';for(const id of ['my42-project-list','my42-open-list','my42-results','my42-chart','my42-updates'])$(id).replaceChildren();set('my42-name','Your 42 profile');set('my42-login','Campus identity unavailable');set('my42-avatar','42');set('my42-profile-status','');set('my42-sync-user','Campus account');set('my42-sync-note','Waiting for attendance data.');set('my42-target',' / —');set('my42-python-note','Registration availability unknown.');pill('my42-python-state','Unknown');pill('my42-sync-state','Checking');$('my42-intra-link').href='https://profile.intra.42.fr/'}
 function isCurrent(){return !main.hidden&&main.dataset.view==='overview'&&!api.read().prefs.privacy}
 function projectRows(){
  const p=profile?.profile;
@@ -74,8 +83,23 @@ function attendance(s){
  const session=$('attendo-state').dataset.state;
  pill('my42-sync-state',session==='signed-in'?'Signed in':session==='signed-out'?'Sign in required':'Checking',session==='signed-in'?'ok':'');
  set('my42-sync-user',r?.username?'Connected as '+r.username:'Campus account');set('my42-sync-note',r?.attendo_fetched_at?'Last fetch: '+new Date(r.attendo_fetched_at).toLocaleString():'Attendance refresh uses the existing local server.');
- set('my42-day',d?.date===s.today?'Today':d?.date||'Selected day');set('my42-net',fmt(r?.logged_seconds));set('my42-period-label',period?'Current period':'Current period · not opened');set('my42-period',fmt(total));set('my42-target',valid(target)?'Target '+fmt(target):'Target unavailable');$('my42-period-bar').style.width=(valid(total)&&valid(target)&&target>0?Math.min(100,total/target*100):0)+'%';set('my42-locks',fmt(d?.locks?.locked_seconds??r?.locked_seconds));
- const dailyTarget=valid(s.prefs.goal)&&s.prefs.goal>0?s.prefs.goal*3600:r?.attendance_goal?.daily_seconds;set('my42-recorded',fmt(r?.attendo_recorded_seconds));set('my42-intra-total',r?.attendo_source==='42_intra_locations'?fmt(r.attendo_seconds):'—');set('my42-remaining',valid(dailyTarget)&&valid(r?.logged_seconds)?fmt(Math.max(0,dailyTarget-r.logged_seconds)):'—');set('my42-day-goal',valid(dailyTarget)?'Goal '+fmt(dailyTarget):'Daily target unavailable');$('my42-day-bar').style.width=(valid(dailyTarget)&&dailyTarget>0&&valid(r?.logged_seconds)?Math.min(100,100*r.logged_seconds/dailyTarget):0)+'%';set('my42-chart-note',period?'Current period · recorded hours':chartPeriod?'Previous completed period · recorded hours':'No period data available');const chart=$('my42-chart');chart.replaceChildren();const days=(chartPeriod?.days||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const ceiling=Math.max(8,...days.map(x=>valid(x.hours)?x.hours:0));
+ const isToday=d?.date===s.today;
+ set('my42-day',isToday?'Today':d?.date||'Selected day');
+ set('my42-net',clock(r?.logged_seconds));
+ set('my42-period-label',period?'Current period':'Period not opened');
+ set('my42-period',fmt(total));
+ set('my42-target',valid(target)?' / '+fmt(target):' / —');
+ periodProgress(progress(total,target));
+ set('my42-locks',fmt(d?.locks?.locked_seconds??r?.locked_seconds));
+ const dailyTarget=valid(s.prefs.goal)&&s.prefs.goal>0?s.prefs.goal*3600:r?.attendance_goal?.daily_seconds;
+ set('my42-recorded',fmt(r?.attendo_recorded_seconds));
+ set('my42-intra-total',r?.attendo_source==='42_intra_locations'?fmt(r.attendo_seconds):'—');
+ const remaining=valid(dailyTarget)&&valid(r?.logged_seconds)?Math.max(0,dailyTarget-r.logged_seconds):null;
+ set('my42-remaining',remaining===0?'Goal reached':fmt(remaining));
+ set('my42-remaining-label',remaining===0?'':isToday?'remaining today':'remaining for selected day');
+ set('my42-day-goal',valid(dailyTarget)?fmt(dailyTarget):'Target unavailable');
+ dailyProgress(progress(r?.logged_seconds,dailyTarget));
+ set('my42-chart-note',period?'Current period · recorded hours':chartPeriod?'Previous completed period · recorded hours':'No period data available');const chart=$('my42-chart');chart.replaceChildren();const days=(chartPeriod?.days||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const ceiling=Math.max(8,...days.map(x=>valid(x.hours)?x.hours:0));
  for(const day of days){const item=el('div','','my42-chart-item'),track=el('div','','my42-chart-track'),bar=el('i');const known=day.counted===true&&valid(day.hours);track.append(el('span',known?day.hours.toFixed(1)+'h':'—'));bar.style.height=(known?Math.min(85,day.hours/ceiling*85):3)+'px';bar.dataset.unknown=String(!known);track.append(bar);item.append(track,el('small',String(day.date||'').slice(5)));item.title=String(day.date||'')+' · '+(known?fmt(day.hours*3600):'Not counted / unavailable');chart.append(item)}
  if(!days.length)blank('my42-chart','No recorded period data yet.');
  const updates=$('my42-updates');updates.replaceChildren();if(r?.attendo_fetched_at)updates.append(row('Attendance fetched',new Date(r.attendo_fetched_at).toLocaleTimeString(),'ok'));for(const warning of [...(d?.errors||[]),...(r?.warnings||[])].slice(0,4)){const n=el('p',String(warning),'my42-note');updates.append(n)}if(!updates.children.length)blank('my42-updates','No recent synchronization messages.');
@@ -89,10 +113,12 @@ function tick(){
  if(!visible||s.prefs.privacy){if(active){clear();active=false}home.hidden=true;return}
  if(account!==s.account){clear();account=s.account;active=false}
  if(!active){active=true;loadProfile()}
- attendance(s);
+ attendance(s);attendanceStatus(s);
 }
 new MutationObserver(tick).observe(main,{attributes:true,attributeFilter:['data-view','hidden']});
 window.addEventListener('my42:state',tick);
 window.addEventListener('my42:snapshot',()=>{tick();if(active&&!request&&Date.now()-lastFetch>300000)loadProfile()});
+const liveBadge=$('my42-live-state');if(liveBadge)new MutationObserver(()=>{if(isCurrent())attendanceStatus()}).observe(liveBadge,{attributes:true,attributeFilter:['data-state'],childList:true,characterData:true,subtree:true});
+window.addEventListener('my42:heartbeat',()=>{if(isCurrent())attendanceStatus()});
 new MutationObserver(tick).observe(document.documentElement,{attributes:true,attributeFilter:['class']});tick();
 })();
