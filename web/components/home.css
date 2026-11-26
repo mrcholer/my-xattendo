@@ -140,3 +140,5 @@
 @container(max-width:250px){.my42-attendance-hero{flex-wrap:wrap}.my42-attendance-percent{flex-direction:row;align-items:baseline;gap:6px}.my42-attendance-metrics{gap:5px}.my42-segmented{gap:2px}.my42-attendance-actions a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.my42-segmented i{transition:none}}
 html.v6-reduce .my42-segmented i,html.v6-reduce #my42-period-bar{transition:none}
+
+.my42-attendance-connection[data-state=live]::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--recorded) 15%,transparent)}

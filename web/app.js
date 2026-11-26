@@ -486,5 +486,6 @@ function applyLiveSnapshot(message) {
     window.dispatchEvent(new CustomEvent('my42:live-report',{detail:data}));
   }
 }
+window.addEventListener('my42:timer',()=>{if($('overview').hidden||$('overview').dataset.view!=='attendance'||selectedDay!==today||document.documentElement.classList.contains('v5-private'))return;const r=dayReports.get(today)?.data?.report,t=window.my42Live.timerFor(r,today);if(!t||!['running','locked'].includes(t.state))return;if(typeof t.logged_seconds==='number'){const n=t.logged_seconds,h=document.createElement('span'),m=document.createElement('span');h.textContent='h';m.textContent='m';$('logged').replaceChildren(document.createTextNode(String(Math.floor(n/3600))),h,document.createTextNode(String(Math.floor(n%3600/60)).padStart(2,'0')),m);updateGoal({...r,logged_seconds:n})}$('intra-total').textContent=duration(t.location_seconds);$('locked').textContent=duration(t.locked_seconds);});
 updateGoal();
 window.my42Live.start(applyLiveSnapshot);

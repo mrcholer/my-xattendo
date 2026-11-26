@@ -11,7 +11,10 @@ function progressARIA(id,p){const e=$(id);if(p===null){e.removeAttribute('aria-v
 const segments=[...$('my42-day-bar').children];
 function dailyProgress(p){set('my42-day-percent',p===null?'—':Math.round(p)+'%');progressARIA('my42-day-bar',p);for(let i=0;i<segments.length;i++)segments[i].firstElementChild.style.width=(p===null?0:Math.min(100,Math.max(0,p*segments.length-i*100)))+'%'}
 function periodProgress(p){$('my42-period-bar').style.width=(p??0)+'%';progressARIA('my42-period-progress',p)}
-function attendanceStatus(s=api.read()){const badge=$('my42-attendance-connection'),d=s.reportData,r=d?.report,live=$('my42-live-state');let label='Waiting for data',state='waiting';if(!s.prefs.privacy&&r){if(d.date!==s.today){label='Historical';state='history'}else if(window.my42Live?.healthy()&&live?.textContent==='Live'){label='Live';state='live'}else{label='Last snapshot';state='stale'}}badge.dataset.state=state;badge.textContent=label}
+function attendanceStatus(s=api.read()){const badge=$('my42-attendance-connection'),d=s.reportData,r=d?.report,t=window.my42Live?.timerFor(r,d?.date);let label='Waiting for data',state='waiting';if(!s.prefs.privacy&&r){if(d.date!==s.today){label='Historical';state='history'}else if(t?.state==='running'){label='Live estimate';state='live'}else if(t?.state==='locked'){label='Locked · paused';state='stale'}else if(t?.state==='unverified'){label='Session unverified';state='stale'}else if(t?.state==='lock-unavailable'){label='Lock state unavailable';state='stale'}else{label='Last snapshot';state='stale'}}badge.dataset.state=state;badge.textContent=label}
+function paintTimer(s=api.read(),keep=false){const d=s.reportData,r=d?.report;if(!r||s.prefs.privacy)return;const t=d.date===s.today?window.my42Live?.timerFor(r,d.date):null;if(keep&&!t)return;const advancing=t&&(t.state==='running'||t.state==='locked'),logged=advancing?t.logged_seconds:r.logged_seconds,location=advancing?t.location_seconds:r.attendo_source==='42_intra_locations'?r.attendo_seconds:null,locked=advancing?t.locked_seconds:d?.locks?.locked_seconds??r.locked_seconds;
+const goal=valid(s.prefs.goal)&&s.prefs.goal>0?s.prefs.goal*3600:r.attendance_goal?.daily_seconds;
+set('my42-net',clock(logged));set('my42-intra-total',fmt(location));set('my42-locks',fmt(locked));const remaining=valid(goal)&&valid(logged)?Math.max(0,goal-logged):null;set('my42-remaining',remaining===0?'Goal reached':clock(remaining));set('my42-remaining-label',remaining===0?'':d.date===s.today?'remaining today':'remaining for selected day');dailyProgress(progress(logged,goal));}
 function resetAttendance(){for(const id of ['my42-net','my42-period','my42-locks','my42-recorded','my42-intra-total','my42-remaining'])set(id,'—');set('my42-day','Selected day');set('my42-day-goal','Target unavailable');set('my42-target',' / —');set('my42-period-label','Current period');set('my42-remaining-label','remaining');dailyProgress(null);periodProgress(null);const badge=$('my42-attendance-connection');badge.dataset.state='waiting';badge.textContent='Waiting for data'}
 
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
@@ -121,12 +124,13 @@ function tick(){
  if(!visible||s.prefs.privacy){if(active){clear();active=false}home.hidden=true;return}
  if(account!==s.account){clear();account=s.account;active=false}
  if(!active){active=true;loadProfile()}
- attendance(s);attendanceStatus(s);
+ attendance(s);paintTimer(s);attendanceStatus(s);
 }
 new MutationObserver(tick).observe(main,{attributes:true,attributeFilter:['data-view','hidden']});
 window.addEventListener('my42:state',tick);
 window.addEventListener('my42:snapshot',()=>{tick();if(active&&!request&&Date.now()-lastFetch>300000)loadProfile()});
 const liveBadge=$('my42-live-state');if(liveBadge)new MutationObserver(()=>{if(isCurrent())attendanceStatus()}).observe(liveBadge,{attributes:true,attributeFilter:['data-state'],childList:true,characterData:true,subtree:true});
+window.addEventListener('my42:timer',()=>{if(isCurrent()){paintTimer(api.read(),true);attendanceStatus()}});
 window.addEventListener('my42:heartbeat',()=>{if(isCurrent())attendanceStatus()});
 new MutationObserver(tick).observe(document.documentElement,{attributes:true,attributeFilter:['class']});tick();
 })();

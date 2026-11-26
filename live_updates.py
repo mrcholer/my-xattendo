@@ -80,7 +80,7 @@ def rpc_result(dispatch, request):
 
 
 class LiveHub:
-    def __init__(self, sample, interval=INTERVAL):
+    def __init__(self, sample, interval=INTERVAL, tick=None):
         self.sample = sample
         self.interval = interval
         self.lock = threading.Lock()
@@ -89,6 +89,11 @@ class LiveHub:
         self.latest = None
         self.worker = None
         self.wake = threading.Event()
+        self.tick = tick
+        self.ticker = None
+        self.sample_data = None
+        self.timer_latest = None
+        self.timer_sequence = 0
 
     def subscribe(self):
         with self.lock:
@@ -99,6 +104,9 @@ class LiveHub:
                 self.latest = None
                 self.worker = threading.Thread(target=self.run, daemon=True)
                 self.worker.start()
+            if self.tick and self.ticker is None:
+                self.ticker = threading.Thread(target=self.run_timer, daemon=True)
+                self.ticker.start()
             return True
 
     def unsubscribe(self):
@@ -106,6 +114,8 @@ class LiveHub:
             self.clients -= 1
             if not self.clients:
                 self.latest = None
+                self.sample_data = None
+                self.timer_latest = None
                 self.wake.set()
 
     def run(self):
@@ -118,17 +128,41 @@ class LiveHub:
                 message = self.sample()
                 encoded = json.dumps(message, allow_nan=False, separators=(',', ':')).encode()
             except Exception:
+                message = None
                 encoded = b'{"type":"sample-error","message":"Live data temporarily unavailable."}'
             with self.lock:
-                if self.clients and encoded != self.latest:
-                    self.sequence += 1
-                    self.latest = encoded
+                if self.clients:
+                    self.sample_data = message
+                    self.timer_latest = None
+                    if encoded != self.latest:
+                        self.sequence += 1
+                        self.latest = encoded
             self.wake.wait(self.interval)
             self.wake.clear()
+
+    def run_timer(self):
+        while True:
+            started = time.monotonic()
+            with self.lock:
+                if not self.clients:
+                    self.ticker = None
+                    return
+                sample = self.sample_data
+            try:
+                value = self.tick(sample)
+                encoded = json.dumps(value, allow_nan=False, separators=(',', ':')).encode()
+            except Exception:
+                encoded = b'{"type":"timer","state":"waiting"}'
+            with self.lock:
+                if self.clients and sample is self.sample_data:
+                    self.timer_latest = encoded
+                    self.timer_sequence += 1
+            time.sleep(max(0.01, 1-(time.monotonic()-started)))
 
     def serve(self, sock, dispatch=None):
         pending = {}
         sequence = -1
+        timer_sequence = -1
         heartbeat = 0
         sock.settimeout(3)
         try:
@@ -137,8 +171,13 @@ class LiveHub:
                     latest = self.latest if self.sequence != sequence else None
                     if latest is not None:
                         sequence = self.sequence
+                    timer = self.timer_latest if self.timer_sequence != timer_sequence else None
+                    if timer is not None:
+                        timer_sequence = self.timer_sequence
                 if latest is not None:
                     sock.sendall(frame(latest))
+                if timer is not None:
+                    sock.sendall(frame(timer))
                 for ident, future in list(pending.items()):
                     if future.done():
                         sock.sendall(frame(future.result()))
@@ -147,7 +186,7 @@ class LiveHub:
                 if now >= heartbeat:
                     sock.sendall(frame(b'{"type":"heartbeat"}'))
                     heartbeat = now + 10
-                readable, _, _ = select.select([sock], [], [], 1)
+                readable, _, _ = select.select([sock], [], [], 0.2 if self.tick else 1)
                 if readable:
                     opcode, body = read_message(sock, allow_text=dispatch is not None)
                     if opcode == 8:

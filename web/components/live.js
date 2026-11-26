@@ -2,6 +2,9 @@
 'use strict';
 let socket=null,retry=null,watch=null,attempt=0,lastSample=0,lastMessage=0,handler=null,started=false,stopped=false,nextId=0;
 const pending=new Map();
+let timer=null,timerAt=0;
+function setTimer(value){timer=value;timerAt=value?Date.now():0;window.dispatchEvent(new CustomEvent('my42:timer',{detail:value}));}
+const timerFor=(report,day)=>timer&&Date.now()-timerAt<3500&&timer.login===report?.username&&timer.date===day&&timer.base===report?.accounted_through?timer:null;
 const healthy=()=>!!socket&&socket.readyState===WebSocket.OPEN&&lastSample>0&&Date.now()-lastSample<100000&&Date.now()-lastMessage<25000;
 function status(label,state){
  const badge=document.getElementById('my42-live-state');
@@ -54,18 +57,21 @@ function connect(){
   let message;try{message=JSON.parse(event.data);}catch{return;}
   if(message.type==='reply'){settle(message.id,message.error?Error(message.error):null,message.data);return;}
   if(message.type==='snapshot'){
-   lastSample=Date.now();attempt=0;
+   timer=null;timerAt=0;lastSample=Date.now();attempt=0;
    status(message.sessions?.active===true&&message.dashboard?.report?'Live':'Live · waiting','live');
    try{handler(message);}catch(e){console.error('My 42 live update:',e);}
    window.dispatchEvent(new CustomEvent('my42:snapshot',{detail:message}));
+  }else if(message.type==='timer'){
+   setTimer(message);
   }else if(message.type==='sample-error'){
+   setTimer(null);
    lastSample=0;status('Live data unavailable','fallback');
   }else if(message.type==='heartbeat'){
    window.dispatchEvent(new Event('my42:heartbeat'));
   }
  };
  ws.onerror=()=>{if(socket===ws)ws.close();};
- ws.onclose=()=>{if(socket!==ws)return;socket=null;lastSample=0;
+ ws.onclose=()=>{if(socket!==ws)return;socket=null;lastSample=0;setTimer(null);
   for(const [id,entry] of [...pending])if(entry.sent)settle(id,Error('Live connection interrupted.'));
   if(!stopped)schedule();
  };
@@ -86,5 +92,5 @@ function start(onSnapshot){
  window.addEventListener('pagehide',()=>{stopped=true;clearTimeout(retry);clearInterval(watch);socket?.close();socket=null;for(const id of [...pending.keys()])settle(id,Error('Page closed.'));});
  window.addEventListener('pageshow',e=>{if(e.persisted&&stopped){stopped=false;connect();watch=setInterval(()=>{if(socket&&Date.now()-lastMessage>25000)socket.close();},8000);}});
 }
-window.my42Live=Object.freeze({start,healthy,request,diagnostics:()=>({state:socket?.readyState===WebSocket.OPEN?'connected':'disconnected',pending:pending.size,age:lastMessage?Math.round((Date.now()-lastMessage)/1000):'—'})});
+window.my42Live=Object.freeze({start,healthy,request,timerFor,diagnostics:()=>({state:socket?.readyState===WebSocket.OPEN?'connected':'disconnected',pending:pending.size,age:lastMessage?Math.round((Date.now()-lastMessage)/1000):'—'})});
 })();

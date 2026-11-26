@@ -77,6 +77,10 @@ def main():
             self.stop = threading.Event()
             self.window = None
             self.last = 0
+            self.base = None
+            self.login = None
+            self.day = None
+            self.target = None
 
         def do_activate(self):
             if self.window:
@@ -160,6 +164,7 @@ def main():
             self.remaining.set_text('Waiting for a fresh snapshot')
             self.locks.set_text('—')
             self.last = 0
+            self.base = self.login = self.day = self.target = None
             return False
 
         def update(self, message):
@@ -167,23 +172,42 @@ def main():
                 return False
             if message.get('type') == 'sample-error':
                 return self.disconnected('DATA UNAVAILABLE')
+            if message.get('type') == 'timer':
+                if not self.base or (message.get('base'), message.get('login'), message.get('date')) != (self.base, self.login, self.day):
+                    return False
+                state = message.get('state')
+                if state not in ('running', 'locked'):
+                    self.status.set_text('MY 42 · LAST SNAPSHOT')
+                    return False
+                self.last = time.monotonic()
+                self.status.set_text('MY 42 · LOCKED' if state == 'locked' else 'MY 42 · LIVE ESTIMATE')
+                self.paint(message.get('logged_seconds'), self.target, message.get('locked_seconds'))
+                return False
             report = (message.get('dashboard') or {}).get('report') or {}
             if message.get('sessions', {}).get('active') is not True or not report:
                 return self.disconnected('SIGN IN / WAITING')
             logged = report.get('logged_seconds')
             target = (report.get('attendance_goal') or {}).get('daily_seconds')
+            self.base = report.get('accounted_through')
+            self.login = report.get('username')
+            self.day = report.get('date')
+            self.target = target
             self.last = time.monotonic()
-            self.status.set_text('MY 42 · LIVE SNAPSHOT')
+            self.status.set_text('MY 42 · SNAPSHOT')
+            self.paint(logged, target, report.get('locked_seconds'))
+            return False
+
+        def paint(self, logged, target, locked):
             self.clock.set_text(duration(logged))
             self.progress.set_fraction(min(1, logged/target) if valid(logged) and valid(target) and target>0 else 0)
             self.remaining.set_text('Remaining '+duration(max(0,target-logged)) if valid(logged) and valid(target) else 'Daily goal unavailable')
-            self.locks.set_text('Observed locks '+duration(report.get('locked_seconds')))
+            self.locks.set_text('Observed locks '+duration(locked))
             return False
 
         def check_age(self):
             if self.stop.is_set():
                 return False
-            if self.last and time.monotonic()-self.last>100:
+            if self.last and time.monotonic()-self.last>80:
                 self.disconnected('STALE')
             return True
 
@@ -194,7 +218,7 @@ def main():
                     for message in messages(args.port, self.stop):
                         if self.stop.is_set():
                             return
-                        if message.get('type') in ('snapshot','sample-error'):
+                        if message.get('type') in ('snapshot','sample-error','timer'):
                             delay = 1
                             GLib.idle_add(self.update, message)
                 except (OSError, EOFError, ValueError):

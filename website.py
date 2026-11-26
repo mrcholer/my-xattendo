@@ -8,6 +8,8 @@ import getpass
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import time
+import platform
 import signal
 from pathlib import Path
 import subprocess
@@ -23,6 +25,7 @@ import intra_credentials
 import attendance_archive
 from rpc_cache import Cache
 from live_updates import LiveHub, accept_key
+from live_timer import live_timer, stamp
 from desktop_startup import autostart_path, launch_at_login, set_launch_at_login
 
 ROOT = Path(__file__).resolve().parent
@@ -173,10 +176,25 @@ def live_sample():
     sessions = cached_session()
     day = datetime.now(ZoneInfo('Africa/Casablanca')).date().isoformat()
     data = cached_dashboard(day) if sessions['active'] is True else None
-    return {'type': 'snapshot', 'sessions': sessions, 'dashboard': data}
+    proof = {}
+    report = (data or {}).get('report') or {}
+    login = report.get('username')
+    if login and report.get('attendo_source') == '42_intra_locations' and (not os.environ.get('INTRA_LOGIN') or os.environ['INTRA_LOGIN'] == login):
+        try:
+            rows, _ = campus_features.locations(date.fromisoformat(day), login)
+            host = platform.node().partition('.')[0].lower()
+            active = next((row for row in (rows or []) if row.get('ongoing') is True
+                           and host and (row.get('host') or '').partition('.')[0].lower() == host), None)
+            if active:
+                start = stamp(active.get('start'))
+                if start is not None:
+                    proof = {'active': True, 'start': start, 'verified_at': time.time()}
+        except (ValueError, OSError, OverflowError):
+            pass
+    return {'type': 'snapshot', 'sessions': sessions, 'dashboard': data, 'live_clock': proof}
 
 
-LIVE = LiveHub(live_sample)
+LIVE = LiveHub(live_sample, tick=live_timer)
 
 
 class Handler(SimpleHTTPRequestHandler):
