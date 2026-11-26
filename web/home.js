@@ -51,13 +51,13 @@ function catalogRows(){
  const enrolled=personal.length>0,validated=personal.filter(x=>x.validated===true).length;
  const running=personal.some(x=>x.validated!==true&&x.status==='in_progress');
  const finished=enrolled&&personal.every(x=>x.validated===true||x.status==='finished');
- const available=python.filter(x=>x.availability==='open'&&!ids.has(x.id)&&!slugs.has(x.slug));
- const state=running?'In progress':finished?'Results':enrolled?'Registered':available.length?'Open':catalog?.complete&&python.length&&python.every(x=>x.availability==='closed')?'Not open':'Unknown';
- pill('my42-python-state',state,state==='Open'||finished?'ok':state==='Not open'?'closed':enrolled?'active':'');
- set('my42-python-note',running?'Your registered Python projects are in progress.':finished?'Results for your registered Python projects.':enrolled?'Your registered Python projects.':state==='Open'?'Registration is available for matching projects. Personal prerequisites may apply.':state==='Not open'?'No matching Python project session is open.':'Opening status is not confirmed by the API.');
+ const entries=python.filter(x=>x.python_entry===true),available=entries.filter(x=>x.availability==='open'&&!ids.has(x.id)&&!slugs.has(x.slug));
+ const state=running?'In progress':finished?'Results':enrolled?'Registered':available.length?'Session window':catalog?.complete&&entries.length&&entries.every(x=>x.availability==='closed')?'Not open':'Not confirmed open';
+ pill('my42-python-state',state,state==='Session window'||finished?'ok':state==='Not open'?'closed':enrolled?'active':'');
+ set('my42-python-note',running?'Your registered Python projects are in progress.':finished?'Results for your registered Python projects.':enrolled?'Your registered Python projects.':state==='Session window'?'A matching dated session is enabled. Confirm actual registration eligibility in Intra.':state==='Not open'?'No matching Python project session is open.':'No verified Python Piscine registration opening. Check Intra for eligibility.');
  const details=$('my42-python-details');details.replaceChildren();
  if(enrolled){details.append(el('div',validated+' / '+personal.length+' registered Python projects validated','my42-python-summary'));const track=el('div','','my42-progress'),bar=el('i');bar.style.width=(100*validated/personal.length)+'%';track.append(bar);details.append(track);for(const x of personal.slice(0,4))details.append(row(x.name,x.validated===true?'Validated':x.status==='finished'?'Finished':(x.status||'Registered').replace(/_/g,' '),x.validated===true?'ok':'active'));if(personal.length>4)details.append(el('p','+'+(personal.length-4)+' more in Projects','my42-note'))}
- else if(available.length){details.append(el('div',available.length+' confirmed open'+(catalog?.complete?'':' (partial catalog)'),'my42-python-summary'));for(const x of available.slice(0,4))details.append(row(x.name,'Open','ok'));if(available.length>4)details.append(el('p','+'+(available.length-4)+' more in Projects','my42-note'))}
+ else if(available.length){details.append(el('div',available.length+' matching session window(s)'+(catalog?.complete?'':' (partial catalog)'),'my42-python-summary'));for(const x of available.slice(0,4))details.append(row(x.name,'Check Intra',''));if(available.length>4)details.append(el('p','+'+(available.length-4)+' more in Projects','my42-note'))}
  details.hidden=!details.children.length;
 }
 async function loadCatalog(){

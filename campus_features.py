@@ -409,14 +409,29 @@ def evaluation_data():
     return {'login': login, 'evaluations': rows, 'complete': len(batch) < 15}
 
 
+def python_project(project):
+    return 'python' in (str(project.get('name') or '') + ' ' + str(project.get('slug') or '')).lower()
+
+
+def python_entry(project):
+    # Only the Piscine entry project can establish a registration window.
+    # Module session flags are not evidence that the Piscine is accepting students.
+    name = str(project.get('name') or '').strip().lower()
+    slug = str(project.get('slug') or '').strip().lower()
+    return name in ('python for data science', 'python piscine', 'piscine python', 'piscine python for data science') or slug in ('python-for-data-science', 'python-piscine', 'piscine-python', 'piscine-python-for-data-science')
+
+
 def project_availability(project, cursus_id, campus_ids, now=None):
-    """Session registration flags are not a personal prerequisite check."""
+    """Conservative session-window evidence, not a personal eligibility check."""
     now = now or datetime.now(timezone.utc)
     candidates = []
+    is_python = python_project(project)
+    if is_python and not python_entry(project):
+        return 'unknown'
     for session in objects(project.get('project_sessions')):
+        campus, cursus = session.get('campus_id'), session.get('cursus_id')
         if 'campus_id' not in session or 'cursus_id' not in session:
             continue
-        campus, cursus = session['campus_id'], session['cursus_id']
         if campus is not None and campus not in campus_ids:
             continue
         if cursus is not None and cursus != cursus_id:
@@ -429,15 +444,22 @@ def project_availability(project, cursus_id, campus_ids, now=None):
                 or session.get('end_at') is not None and end is None):
             continue
         rank = (int(campus is not None), int(cursus is not None))
-        opened = flag and (start is None or start <= now) and (end is None or now < end)
-        candidates.append((rank, opened))
+        if not flag or (start is not None and now < start) or (end is not None and now >= end):
+            state = 'closed'
+        elif start is None or end is None or rank != (1, 1):
+            state = 'unknown'
+        elif start >= end:
+            state = 'unknown'
+        else:
+            state = 'open'
+        candidates.append((rank, state))
     if not candidates:
         return 'unknown'
     rank = max(r for r, _ in candidates)
-    states = {opened for r, opened in candidates if r == rank}
+    states = {state for r, state in candidates if r == rank}
     if len(states) != 1:
         return 'unknown'
-    return 'open' if True in states else 'closed'
+    return states.pop()
 
 
 def catalog_data(cursus_id):
@@ -470,14 +492,15 @@ def catalog_data(cursus_id):
             new += 1
             rows.append({'id': ident, 'name': string(project['name']),
                          'slug': string(project.get('slug')),
-                         'availability': project_availability(project, cursus_id, campus_ids)})
+                         'availability': project_availability(project, cursus_id, campus_ids),
+                         'python_entry': python_entry(project)})
         if len(batch) < page_size:
             complete = True
             break
         if not new:
             break
     return {'login': login, 'cursus_id': cursus_id, 'projects': rows, 'complete': complete,
-            'note': 'Open means a matching project session allows registration; personal prerequisites may still apply. Unknown does not mean closed.'}
+            'note': 'Open means an enabled, dated session matches your campus and cursus; personal eligibility is not verified. Python modules do not establish Piscine registration. Unknown does not mean closed.'}
 
 
 def day_bounds(day):

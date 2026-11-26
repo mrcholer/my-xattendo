@@ -28,7 +28,7 @@ if(!list.length)section.append(el('p',empty,'v5-muted'));
 for(const item of list){const row=el('div','','v72-project-row'),left=el('div','','v72-project-name'),right=el('div','','v72-project-meta');
 left.append(el('strong',item.name));
 const registered=Object.prototype.hasOwnProperty.call(item,'status');
-const label=registered?(item.validated===true?'Validated':item.status?item.status.replace(/_/g,' '):'Registered'):item.availability==='open'?'Open for registration':item.availability==='closed'?'Not open':'Availability unknown';
+const label=registered?(item.validated===true?'Validated':item.status?item.status.replace(/_/g,' '):'Registered'):item.availability==='open'?(isPython(item)?'Session window · check Intra':'Session window · check eligibility'):item.availability==='closed'?'Not open':'Availability unknown';
 right.append(el('span',label,'v72-project-status '+(registered?(item.validated===true?'validated':'active'):item.availability==='open'?'active':'')));
 if(registered)right.append(el('span',finite(item.mark)?String(item.mark)+'/100':'Not graded','v72-project-mark'));
 row.append(left,right);section.append(row)}
@@ -36,9 +36,9 @@ return section;
 }
 function renderPython(registered,catalog,known){
 python.replaceChildren();python.append(el('h3','Python Piscine'));
-const r=registered.filter(isPython),c=catalog.filter(isPython),open=c.filter(x=>x.availability==='open'),closed=c.filter(x=>x.availability==='closed'),unknown=c.filter(x=>x.availability==='unknown');
+const r=registered.filter(isPython),c=catalog.filter(isPython),open=c.filter(x=>x.python_entry===true&&x.availability==='open'),closed=c.filter(x=>x.availability==='closed'),unknown=c.filter(x=>x.availability==='unknown');
 if(r.length)python.append(group('Registered Python projects',r,''));
-if(open.length)python.append(group('Open Python projects',open,''));
+if(open.length)python.append(group('Python session windows · check Intra',open,''));
 if(closed.length)python.append(group('Not open',closed,''));
 if(unknown.length)python.append(group('Availability unknown',unknown,''));
 if(!r.length&&!open.length&&!closed.length&&!unknown.length)python.append(el('p',known?'No Python Piscine projects found in this cursus catalog. Opening status not confirmed.':'Python Piscine opening status is unavailable.','v5-muted'));
@@ -63,7 +63,7 @@ const result=await window.my42Live.request('catalog',{cursus:c.id},ctrl.signal);
 if(ctrl.signal.aborted||catalogRequest!==ctrl||main.hidden||main.dataset.view!=='profile'||api.read().prefs.privacy||result.login!==d.login)return;
 const ids=new Set(registered.map(x=>x.project_id).filter(Number.isInteger)),slugs=new Set(registered.map(x=>x.slug).filter(Boolean));
 const unregistered=(result.projects||[]).filter(x=>!ids.has(x.id)&&!slugs.has(x.slug));
-catalogBox.replaceChildren();catalogBox.append(group('Not registered · open',unregistered.filter(x=>x.availability==='open'&&!isPython(x)),'No confirmed open unregistered projects.'));
+catalogBox.replaceChildren();catalogBox.append(group('Not registered · matching session windows',unregistered.filter(x=>x.availability==='open'&&!isPython(x)),'No confirmed open unregistered projects.'));
 const closed=unregistered.filter(x=>x.availability==='closed'&&!isPython(x)),unknown=unregistered.filter(x=>x.availability==='unknown'&&!isPython(x));
 const details=el('details','','v74-details');details.append(el('summary','Closed / unknown projects ('+(closed.length+unknown.length)+')'),group('Not open',closed,'None confirmed closed.'),group('Availability unknown',unknown,'None.'));catalogBox.append(details,el('p',result.note+(result.complete?'':' Catalog may be incomplete.'),'v5-muted'));
 renderPython(registered,unregistered,true);

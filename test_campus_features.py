@@ -65,7 +65,7 @@ class CampusFeatureTests(unittest.TestCase):
         now = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
         session = {'campus_id': 1, 'cursus_id': 21, 'is_subscriptable': True,
                    'begin_at': None, 'end_at': None}
-        self.assertEqual(campus.project_availability({'project_sessions':[session]},21,[1],now),'open')
+        self.assertEqual(campus.project_availability({'project_sessions':[session]},21,[1],now),'unknown')
         self.assertEqual(campus.project_availability({'project_sessions':[session]},21,[2],now),'unknown')
         self.assertEqual(campus.project_availability({},21,[1],now),'unknown')
         self.assertEqual(campus.project_availability({'project_sessions':[dict(session,is_subscriptable=False)]},21,[1],now),'closed')
@@ -129,3 +129,20 @@ class CampusFeatureTests(unittest.TestCase):
         campus.remember_avatar('student',('image/jpeg',body))
         with patch.object(campus,'current_login',return_value='student'), patch.object(campus,'token',return_value=None):
             self.assertEqual(campus.avatar_data('student'),('image/jpeg',body))
+
+    def test_python_registration_requires_entry_and_dated_campus_session(self):
+        now = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+        session = {'campus_id': 1, 'cursus_id': 21, 'is_subscriptable': True,
+                   'begin_at': '2026-11-25T00:00:00Z', 'end_at': '2026-11-27T00:00:00Z'}
+        def check(name, **changes):
+            return campus.project_availability({'name': name, 'project_sessions': [dict(session, **changes)]}, 21, [1], now)
+        self.assertEqual(check('Python for Data Science'), 'open')
+        self.assertEqual(check('Python - 0 - Starting'), 'unknown')
+        self.assertEqual(check('Python - 1 - Array'), 'unknown')
+        self.assertEqual(check('Python for Data Science', begin_at=None, end_at=None), 'unknown')
+        self.assertEqual(check('Python for Data Science', campus_id=None), 'unknown')
+        self.assertEqual(check('Python for Data Science', cursus_id=None), 'unknown')
+        self.assertEqual(check('Python for Data Science', campus_id=2), 'unknown')
+        self.assertEqual(check('Python for Data Science', is_subscriptable=False), 'closed')
+        self.assertEqual(check('Python for Data Science', end_at='2026-11-25T00:00:00Z'), 'closed')
+        self.assertEqual(check('Python for Data Science', begin_at='2026-11-27T00:00:00Z'), 'closed')
