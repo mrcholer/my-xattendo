@@ -10,7 +10,8 @@ const profile=$('v7-profile'),projects=$('v7-projects'),timeline=$('v7-timeline'
 let request=null,key='',view='';
 function metric(k,v){const n=el('div','','v6-metric');n.append(el('span',k,'v5-muted'),el('strong',v));return n}
 function clear(){catalogRequest?.abort();catalogRequest=null;window.xattendoUI?.campusBusy('profile',false);window.xattendoUI?.campusBusy('sessions',false);request?.abort();request=null;for(const n of [profile,projects,timeline,rows,status])n.replaceChildren();for(const id of ['v7-profile-refresh','v7-session-refresh'])$(id).disabled=false}
-let chosenCourse=null,catalogRequest=null;
+let chosenCourse=null,catalogRequest=null,searchTarget=null;
+function focusSearch(){if(!searchTarget||searchTarget.login!==api.read().account||main.hidden||api.read().prefs.privacy||main.dataset.view!=='profile')return;const target=searchTarget;const row=[...projects.querySelectorAll('[data-search-project]')].find(x=>x.dataset.searchProject===target.id);if(!row)return;searchTarget=null;for(let e=row.parentElement;e&&e!==projects;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;row.classList.add('my42-command-highlight');row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView({block:'center',behavior:'instant'});setTimeout(()=>row.classList.remove('my42-command-highlight'),3500)}
 function profileView(d){
 profile.replaceChildren();projects.replaceChildren();
 if(!d.login){profile.append(el('p',d.message||'Profile unavailable'));return}
@@ -26,7 +27,7 @@ function group(title,list,empty){
 const section=el('section','','v72-project-section'),heading=el('div','','v72-project-heading');heading.append(el('h3',title),el('span',String(list.length),'v72-project-count'));section.append(heading);
 if(!list.length)section.append(el('p',empty,'v5-muted'));
 for(const item of list){const row=el('div','','v72-project-row'),left=el('div','','v72-project-name'),right=el('div','','v72-project-meta');
-left.append(el('strong',item.name));
+row.dataset.searchProject=String(item.id??item.project_id??item.name);left.append(el('strong',item.name));
 const registered=Object.prototype.hasOwnProperty.call(item,'status');
 const label=registered?(item.validated===true?'Validated':item.status?item.status.replace(/_/g,' '):'Registered'):item.availability==='open'?(isPython(item)?'Session window · check Intra':'Session window · check eligibility'):item.availability==='closed'?'Not open':'Availability unknown';
 right.append(el('span',label,'v72-project-status '+(registered?(item.validated===true?'validated':'active'):item.availability==='open'?'active':'')));
@@ -53,7 +54,7 @@ if(d.project_message)projects.append(el('p',d.project_message,'v5-muted'));
 if(!p?.projects_available)projects.append(el('p','Registration records unavailable.','v5-muted'));
 const active=registered.filter(x=>x.validated!==true&&x.status!=='finished');
 projects.append(group('Registered · current',active,'No current registrations.'),group('Validated',registered.filter(x=>x.validated===true),'No validated projects.'),group('Other completed attempts',registered.filter(x=>x.status==='finished'&&x.validated!==true),'No other completed attempts.'));
-const catalogBox=el('div');projects.append(catalogBox,python);renderPython(registered,[],false);
+const catalogBox=el('div');projects.append(catalogBox,python);renderPython(registered,[],false);focusSearch();
 if(!c){catalogBox.append(el('p','Cursus information unavailable for these records.','v5-muted'));return}
 const ctrl=new AbortController();catalogRequest=ctrl;
 catalogBox.append(el('p','Loading available projects…','v5-muted'));for(let i=0;i<3;i++){const sk=el('div','','skeleton');sk.style.margin='12px 0';catalogBox.append(sk)}
@@ -66,12 +67,13 @@ const unregistered=(result.projects||[]).filter(x=>!ids.has(x.id)&&!slugs.has(x.
 catalogBox.replaceChildren();catalogBox.append(group('Not registered · matching session windows',unregistered.filter(x=>x.availability==='open'&&!isPython(x)),'No confirmed open unregistered projects.'));
 const closed=unregistered.filter(x=>x.availability==='closed'&&!isPython(x)),unknown=unregistered.filter(x=>x.availability==='unknown'&&!isPython(x));
 const details=el('details','','v74-details');details.append(el('summary','Closed / unknown projects ('+(closed.length+unknown.length)+')'),group('Not open',closed,'None confirmed closed.'),group('Availability unknown',unknown,'None.'));catalogBox.append(details,el('p',result.note+(result.complete?'':' Catalog may be incomplete.'),'v5-muted'));
-renderPython(registered,unregistered,true);
+renderPython(registered,unregistered,true);focusSearch();
 }catch(e){if(!ctrl.signal.aborted&&catalogRequest===ctrl){catalogBox.replaceChildren(el('p','Unable to load project catalog: '+e.message,'v5-muted'));}}
 }
 for(const c of courses){const button=el('button',(c.grade?c.grade+' at ':'')+(c.name||'Cursus'),'button');button.type='button';button.dataset.id=String(c.id);button.onclick=()=>show(c);controls.append(button)}
 if((p?.projects||[]).some(x=>!x.cursus_ids?.length)){const button=el('button','Unassigned projects','button');button.dataset.id='null';button.onclick=()=>show(null);controls.append(button)}
-show(courses.find(c=>c.id===chosenCourse)||courses.find(c=>/42cursus/i.test(c.name||''))||courses.find(c=>!c.end_at)||courses[0]||null);
+const targetCourse=searchTarget?.login===d.login?searchTarget.course:undefined;
+show(targetCourse===null?null:courses.find(c=>c.id===targetCourse)||courses.find(c=>c.id===chosenCourse)||courses.find(c=>/42cursus/i.test(c.name||''))||courses.find(c=>!c.end_at)||courses[0]||null);
 }
 function sessionView(d){
 timeline.replaceChildren();rows.replaceChildren();status.textContent=(d.notes||[]).join(' ');
@@ -94,6 +96,7 @@ catch(e){if(request===ctrl&&!ctrl.signal.aborted)target.textContent=e.message}fi
 function route(){const s=api.read(),v=main.dataset.view,active=!main.hidden&&['profile','sessions'].includes(v);const next=active?[v,s.account,s.prefs.privacy].join('|'):'';if(next===key)return;key=next;if(!active){clear();view='';return}if(v==='sessions'){date.max=s.today;if(view!==v||!date.value)date.value=s.reportData?.date||s.today}view=v;load(v)}
 $('v7-profile-refresh').onclick=()=>load('profile');$('v7-session-refresh').onclick=()=>load('sessions');date.onchange=()=>date.value&&date.value<=api.read().today&&load('sessions');
 new MutationObserver(route).observe(main,{attributes:true,attributeFilter:['data-view','hidden']});new MutationObserver(route).observe(document.documentElement,{attributes:true,attributeFilter:['class']});window.addEventListener('my42:state',route);
+window.my42CampusSearch=Object.freeze({open(item){const s=api.read();if(!s.account||s.prefs.privacy||main.hidden)return;searchTarget={login:s.account,id:String(item.id),course:item.course};if(main.dataset.view==='profile'){load('profile')}else location.hash='#/profile';}});
 let lastLive=0;
 window.addEventListener('my42:snapshot',()=>{route();if(!request&&!main.hidden&&!api.read().prefs.privacy&&((view==='sessions'&&date.value===api.read().today&&Date.now()-lastLive>60000)||(view==='profile'&&Date.now()-lastLive>300000))){lastLive=Date.now();load(view)}});route();
 })();

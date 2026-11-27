@@ -31,5 +31,6 @@ $('my42-streak-clear').onclick=()=>{if(confirm('Clear saved streak days and achi
 function tick(){if(!syncOwner())return;const s=api.read();if(s.reportData?.date===s.today&&s.reportData.report?.username===owner)todayReport=s.reportData.report;if(!data&&!busy&&Date.now()-lastSnapshot>30000){lastSnapshot=Date.now();request('streak:state')}paint()}
 window.addEventListener('my42:snapshot',e=>{if(!syncOwner())return;const msg=e.detail;if(msg.dashboard?.report?.username===owner&&msg.dashboard.date===api.read().today)todayReport=msg.dashboard.report;if(!busy&&msg.streak?.login===owner)accept(msg.streak);else paint()});
 window.addEventListener('my42:timer',()=>{if(syncOwner()){paintProgress();const fresh=window.my42Live.healthy();for(const id of ['my42-profile-streak','my42-nav-streak','my42-streak-flame'])$(id).dataset.active=String(fresh&&data?.attendance?.current>0)}});
+window.my42Streak=Object.freeze({read:()=>allowed()&&data?.login===api.read().account&&data.date===api.read().today?data:null,open});
 window.addEventListener('my42:state',tick);new MutationObserver(tick).observe(main,{attributes:true,attributeFilter:['hidden','data-view']});tick();
 })();

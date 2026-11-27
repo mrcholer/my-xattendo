@@ -1,0 +1,40 @@
+
+.my42-command-center#v5-palette{width:min(650px,calc(100vw - 24px));max-width:none;max-height:min(82dvh,760px);padding:0;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 24px 80px #0005;overflow:hidden}
+.my42-command-center[open]{display:flex;flex-direction:column}
+.my42-command-center::backdrop{background:#0008;backdrop-filter:blur(3px)}
+.my42-command-search{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}
+.my42-command-search>.icon{color:var(--logged);width:21px;height:21px;flex:none}
+.my42-command-search input{flex:1;min-width:0;border:none;background:transparent;color:var(--ink);font-size:16px;padding:5px}
+.my42-command-search input:focus-visible{outline:none}
+.my42-command-search:focus-within{box-shadow:inset 0 -1px var(--logged)}
+.my42-command-shortcuts{display:flex;gap:6px;padding:10px 16px 3px;flex-wrap:wrap}
+.my42-command-shortcuts button{font:inherit;font-size:11px;background:var(--surface);border:1px solid var(--border);color:var(--secondary);border-radius:6px;padding:4px 8px;cursor:pointer}
+.my42-command-shortcuts button:hover{color:var(--logged);border-color:var(--logged)}
+.my42-command-center #v5-commands{flex:1;min-height:0;overflow-y:auto;padding:4px 10px 12px;max-height:unset}
+.my42-command-group{font-size:10px;letter-spacing:.075em;color:var(--secondary);padding:12px 8px 5px;font-weight:650}
+.my42-command-center .my42-command-row{display:flex;align-items:center;gap:11px;width:100%;padding:9px;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:8px;text-align:left;min-height:58px;cursor:pointer}
+.my42-command-center .my42-command-row[aria-selected=true]{background:var(--hover);border-color:color-mix(in srgb,var(--logged) 28%,transparent)}
+.my42-command-icon{width:35px;height:35px;display:grid;place-items:center;background:var(--surface);color:var(--logged);border:1px solid var(--border);border-radius:8px;flex:none}
+.my42-command-icon svg{width:19px;height:19px}
+.my42-command-icon[data-icon=flame]{color:#ff983d}
+.my42-command-icon[data-icon=code]{color:#36b99a}
+.my42-command-info{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.my42-command-info strong{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my42-command-info small{font-size:11px;color:var(--secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.my42-command-enter{font-size:15px;color:var(--secondary);opacity:.55}
+.my42-command-row[aria-selected=true] .my42-command-enter{color:var(--logged);opacity:1}
+.my42-command-empty{padding:28px 14px;text-align:center;color:var(--secondary);font-size:13px}
+.my42-command-footer{display:flex;justify-content:space-between;gap:8px;padding:11px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--secondary);flex-wrap:wrap}
+#my42-command-answer{margin:12px 16px 0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+#my42-command-answer[hidden]{display:none}
+.my42-command-answer-top,.my42-command-answer-bottom{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:11px;color:var(--secondary)}
+.my42-command-answer-top>span:not(.my42-command-icon){flex:1;letter-spacing:.05em;font-weight:650}
+.my42-command-answer-top .my42-command-icon{width:29px;height:29px}
+.my42-command-answer-value{display:block;font-size:30px;line-height:1.2;color:var(--logged);font-variant-numeric:tabular-nums;margin-top:8px}
+.my42-command-answer-note{color:var(--secondary);font-size:12px;margin:4px 0 10px}
+.my42-command-answer-bar{height:6px;background:var(--border);border-radius:8px;overflow:hidden}
+.my42-command-answer-bar i{display:block;height:100%;width:0;background:var(--logged);border-radius:8px}
+.my42-command-answer-bottom{margin-top:9px}
+.my42-command-answer-bottom button{background:none;border:none;color:var(--logged);font:inherit;cursor:pointer;padding:3px}
+.my42-command-highlight{outline:2px solid var(--logged);outline-offset:3px;border-radius:6px;background:var(--hover)}
+@media(max-width:480px){.my42-command-center#v5-palette{max-height:88dvh}.my42-command-search{padding:10px}.my42-command-footer{font-size:10px}.my42-command-answer-value{font-size:25px}.my42-command-info small{white-space:normal}}
