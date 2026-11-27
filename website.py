@@ -22,6 +22,7 @@ import campus_features
 import intra_credentials
 import attendance_archive
 import streaks
+import mongo_backup
 from rpc_cache import Cache
 from live_updates import LiveHub, accept_key
 from live_timer import live_timer
@@ -133,13 +134,21 @@ def live_rpc(method, params):
         return cached_session()
     if method == 'health':
         return {'pid': os.getpid(), 'cache': RPC_CACHE.stats(), 'clients': LIVE.clients}
-    if method not in ('dashboard', 'profile', 'catalog', 'sessions', 'evaluations', 'archive:state', 'archive:set', 'archive:clear', 'archive:history', 'streak:state', 'streak:set', 'streak:clear'):
+    if method not in ('dashboard', 'profile', 'catalog', 'sessions', 'evaluations', 'archive:state', 'archive:set', 'archive:clear', 'archive:history', 'streak:state', 'streak:set', 'streak:clear', 'mongo:state', 'mongo:connect', 'mongo:sync', 'mongo:disconnect'):
         raise ValueError('Unknown live request.')
     if cached_session()['active'] is not True:
         raise ValueError('Sign in to both campus services first.')
     login = campus_features.current_login()
     if not login:
         raise ValueError('Campus identity unavailable.')
+    if method == 'mongo:state':
+        return mongo_backup.state(login)
+    if method == 'mongo:connect':
+        return mongo_backup.configure(login, params.get('uri'), params.get('database'))
+    if method == 'mongo:sync':
+        return mongo_backup.sync_now(login)
+    if method == 'mongo:disconnect':
+        return mongo_backup.disconnect(login)
     if method == 'streak:state':
         return streaks.state(login)
     if method == 'streak:set':
@@ -187,6 +196,7 @@ def live_sample():
         try:
             if campus_features.current_login() == report['username']:
                 result['streak'] = streaks.state(report['username'], report=report)
+                mongo_backup.sync_now(report['username'], automatic=True)
         except (OSError, ValueError, attendance_archive.sqlite3.Error):
             pass
     return result
@@ -441,7 +451,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({'error': 'Choose a valid past or current date.'}, 400)
                 return
             self.send_json(session_details(day))
-        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css', '/components/projects.js', '/components/activity.js', '/components/topnav.js', '/components/workspace.css', '/components/studio.js', '/components/archive.js', '/components/studio.css', '/components/sidebar.css', '/components/streaks.js', '/components/streaks.css', '/components/command.js', '/components/command.css'):
+        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css', '/components/projects.js', '/components/activity.js', '/components/topnav.js', '/components/workspace.css', '/components/studio.js', '/components/archive.js', '/components/studio.css', '/components/sidebar.css', '/components/streaks.js', '/components/streaks.css', '/components/command.js', '/components/command.css', '/components/mongo.js'):
             super().do_GET()
         else:
             self.send_error(404)

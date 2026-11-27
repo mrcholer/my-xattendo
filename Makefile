@@ -4,13 +4,14 @@ PYTHON ?= python3
 PORT ?= 47831
 ARGS ?=
 
-.PHONY: mini dependencies update help web stats run once json locks collect snapshot migrate-history install uninstall test gnome
+.PHONY: mini dependencies update restart help web stats run once json locks collect snapshot migrate-history install uninstall test gnome
 
 help:
 	@printf '%s\n' \
 	  'Logged time calculator' \
 	  '' \
 	  '  make            Pull updates, migrate lock history, and reopen the website' \
+	  '  make restart   Recover and reopen the server without pulling updates' \
 	  '  make stats      Show stats once in the terminal' \
 	  '  make run        Show the live daily report (Ctrl-C to exit)' \
 	  '  make web        Open the localhost website server on port 47831' \
@@ -58,15 +59,18 @@ migrate-history:
 
 update:
 	git pull --ff-only
-	$(PYTHON) server_control.py stop
-	$(MAKE) install
+	$(MAKE) install RESTART=1
+
+restart:
+	$(PYTHON) server_control.py restart --port $(PORT)
 
 dependencies:
 	$(PYTHON) browser_dependencies.py install
+	@$(PYTHON) mongo_dependencies.py install || printf '%s\n' 'MongoDB driver installation unavailable; local mode still works.'
 
 install: dependencies
 	$(MAKE) migrate-history ARGS=
-	PORT="$(PORT)" bash ./install.sh
+	PORT="$(PORT)" LOGGED_TIME_RESTART="$(RESTART)" bash ./install.sh
 	@if [ -d "${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/logged-time@local" ]; then $(PYTHON) install-gnome-extension.py; fi
 
 uninstall:

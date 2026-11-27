@@ -269,6 +269,14 @@ The frontend uses native HTML, CSS and JavaScript. The Python server binds to th
 | Current period unavailable | Attendo may not have opened a current period. Inspect previous records in Analytics. |
 | Missing lock records | Run the collector on each workstation used. Unavailable historical records cannot be reconstructed. |
 
+## Restart recovery and MongoDB Atlas
+
+`make` pulls fast-forward updates and reinstalls, replacing any running server from this checkout. `make restart` performs recovery without a Git pull. The launcher checks process ownership, script path, process start time, and HTTP health. It removes stale PID files, resumes suspended My 42 processes, tries graceful termination, and only escalates to a forced stop for matching processes. An unrelated listener is left alone; an available alternative port is selected. Login sessions, SQLite and configuration files are preserved.
+
+Open **Settings → MongoDB Atlas** to optionally back up your recorded attendance, streak days, earned achievements, completed periods and streak rules. Paste an Atlas `mongodb+srv://` URI with a real URL-encoded password, choose a database (default `my42`), and select **Connect & back up**. The Atlas database user needs write access to the selected database and the workstation must be allowed by the Atlas network access list. The optional PyMongo driver is installed without sudo by `make dependencies`. If it cannot be installed, local mode still works.
+
+The server stores the URI only in a private mode-600 configuration file outside the checkout. It never returns the URI to the UI or includes it in the backup. Data is saved to `attendance_backups` as a snapshot for the signed-in campus account and configuration, updated at most once every two minutes during successful live report sampling. **Back up now** triggers a manual update. The local SQLite database remains authoritative, and the remote copy is a one-way backup, not automatic cross-device restore. Disconnecting removes local connection settings without deleting the remote backup. Clearing local attendance/streak history is reflected in the next backup. Cookies, tokens, credentials and screen-lock logs are excluded.
+
 ## Lock-history storage
 
 Workstations share the SQLite database at

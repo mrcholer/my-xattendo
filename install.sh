@@ -61,6 +61,8 @@ if str(bin_dir) not in os.environ.get('PATH', '').split(os.pathsep):
     print(f'Add this directory to your shell PATH: {bin_dir}')
 print(f'Installed autostart: {target}')
 server_action = 'start' if os.environ.get('LOGGED_TIME_INSTALL_OPEN_BROWSER') == '0' else 'open'
+if os.environ.get('LOGGED_TIME_RESTART') == '1':
+    subprocess.run([python, str(Path(project) / 'server_control.py'), 'stop'], check=True)
 subprocess.run([python, str(Path(project) / 'server_control.py'), server_action, '--port', os.environ.get('PORT', '47831')], check=True)
 print(f'Keep the project at {project}. Run logged-time to view your totals.')
 PY
