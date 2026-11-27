@@ -1,12 +1,12 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id),root=document.documentElement,grid=document.querySelector('.my42-grid'),options=$('my42-layout-options');
-const defs=[['attendance','Attendance',6],['sync','Attendo login',3],['python','Python Piscine',3],['heat','Campus activity',12],['projects','Projects',6],['activity','Period activity',6],['registrations','Registrations',6],['updates','Recent updates',6],['results','Results & evaluations',6]];
+const defs=[['attendance','Attendance',6],['sync','Attendo login',3],['python','Python Piscine',3],['heat','Campus activity',12],['streak','My streak',6],['projects','Projects',6],['activity','Period activity',6],['registrations','Registrations',6],['updates','Recent updates',6],['results','Results & evaluations',6]];
 const key='my42-studio-v1',read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}};
 const saved=read(),cards=new Map(defs.map(([id])=>[id,grid.querySelector('.my42-'+id)]));
 let layout=[],drag=null;
 for(const row of Array.isArray(saved.layout)?saved.layout:[]){const d=defs.find(x=>x[0]===row.id);if(d&&!layout.some(x=>x.id===row.id))layout.push({id:d[0],on:row.on!==false,size:[3,4,6,12].includes(row.size)?row.size:d[2]})}
-for(const [id,label,size]of defs)if(!layout.some(x=>x.id===id))layout.push({id,on:true,size});
+for(const [id,label,size]of defs)if(!layout.some(x=>x.id===id)){const i=id==='streak'?layout.findIndex(x=>x.id==='heat'):-1;if(i>=0)layout.splice(i+1,0,{id,on:true,size});else layout.push({id,on:true,size})}
 const theme={accent:/^#[0-9a-f]{6}$/i.test(saved.accent)?saved.accent:'#a99aff',custom:saved.custom===true,radius:[8,12,18].includes(saved.radius)?saved.radius:12,font:[13,14,16].includes(saved.font)?saved.font:14};
 function save(){try{localStorage.setItem(key,JSON.stringify({...theme,layout}))}catch{}}
 const top=document.createElement('div'),right=document.createElement('div');top.className='my42-attendance-block';right.className='my42-attendance-stack';

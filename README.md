@@ -27,6 +27,7 @@ The dashboard connects to the local WebSocket endpoint `/api/live` automatically
 - Yearly campus activity heatmap, project search and filters, grades, local project notes and GitHub links.
 - Animated sidebar-only page navigation, mobile drawer and configurable card sizes, order and visibility.
 - Optional SQLite attendance archive, shared backend cache and a native WebSocket Mini timer.
+- Streaks with a flame beside the profile name, live daily progress, configurable rest days, and permanent local achievements.
 - Conservative registration-window checks: Python module flags alone do not indicate a Piscine opening.
 
 ## Features
@@ -166,6 +167,12 @@ chmod 600 ~/.config/xattendo/intra-token
 Alternatively, provide `INTRA_API_TOKEN` in the server environment. Manual tokens must be renewed when they expire.
 
 See the [official 42 API documentation](https://api.intra.42.fr/apidoc/2.0.html).
+
+## My 42 Streaks
+
+The flame beside your profile name opens your streak achievements. The customizable Overview card shows attendance, daily-goal and observed completed-period streaks, with a weekly calendar and live goal progress. The default minimum is four recorded hours per day; the separate streak goal is 6.5 hours. Rest days and holiday dates are configurable. Missing data leaves continuity unconfirmed rather than inventing attendance. Today's live estimate is provisional; milestone unlocks use recorded hours only.
+
+Streak history, rules and achievements are stored per account in the local My 42 SQLite database, independently of the optional general-purpose archive. You can clear streak history in the achievement dialog; available campus records may rebuild it on subsequent snapshots. Changing thresholds recalculates known streaks but does not remove previously earned achievements. Period streaks use observed completed periods and the reported target at capture time.
 
 ## My 42 Mini
 

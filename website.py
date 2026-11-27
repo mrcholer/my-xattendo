@@ -21,6 +21,7 @@ import intra_client
 import campus_features
 import intra_credentials
 import attendance_archive
+import streaks
 from rpc_cache import Cache
 from live_updates import LiveHub, accept_key
 from live_timer import live_timer
@@ -132,13 +133,19 @@ def live_rpc(method, params):
         return cached_session()
     if method == 'health':
         return {'pid': os.getpid(), 'cache': RPC_CACHE.stats(), 'clients': LIVE.clients}
-    if method not in ('dashboard', 'profile', 'catalog', 'sessions', 'evaluations', 'archive:state', 'archive:set', 'archive:clear', 'archive:history'):
+    if method not in ('dashboard', 'profile', 'catalog', 'sessions', 'evaluations', 'archive:state', 'archive:set', 'archive:clear', 'archive:history', 'streak:state', 'streak:set', 'streak:clear'):
         raise ValueError('Unknown live request.')
     if cached_session()['active'] is not True:
         raise ValueError('Sign in to both campus services first.')
     login = campus_features.current_login()
     if not login:
         raise ValueError('Campus identity unavailable.')
+    if method == 'streak:state':
+        return streaks.state(login)
+    if method == 'streak:set':
+        return streaks.state(login, settings=streaks.rules(params))
+    if method == 'streak:clear':
+        return streaks.state(login, clear=True)
     if method == 'archive:state':
         return attendance_archive.state(login)
     if method == 'archive:set':
@@ -174,7 +181,15 @@ def live_sample():
     sessions = cached_session()
     day = datetime.now(ZoneInfo('Africa/Casablanca')).date().isoformat()
     data = cached_dashboard(day) if sessions['active'] is True else None
-    return {'type': 'snapshot', 'sessions': sessions, 'dashboard': data}
+    result = {'type': 'snapshot', 'sessions': sessions, 'dashboard': data}
+    report = (data or {}).get('report')
+    if isinstance(report, dict) and isinstance(report.get('username'), str):
+        try:
+            if campus_features.current_login() == report['username']:
+                result['streak'] = streaks.state(report['username'], report=report)
+        except (OSError, ValueError, attendance_archive.sqlite3.Error):
+            pass
+    return result
 
 
 LIVE = LiveHub(live_sample, tick=live_timer)
@@ -426,7 +441,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json({'error': 'Choose a valid past or current date.'}, 400)
                 return
             self.send_json(session_details(day))
-        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css', '/components/projects.js', '/components/activity.js', '/components/topnav.js', '/components/workspace.css', '/components/studio.js', '/components/archive.js', '/components/studio.css', '/components/sidebar.css'):
+        elif url.path in ('/', '/index.html', '/style.css', '/app.js', '/theme.js', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png', '/campus.js', '/ui.js', '/home.js', '/components/dialog.js', '/components/navigation.js', '/components/analytics.js', '/components/preferences.js', '/components/tools.js', '/components/locks.js', '/components/avatar.js', '/components/live.js', '/components/home.css', '/components/layout.css', '/components/projects.js', '/components/activity.js', '/components/topnav.js', '/components/workspace.css', '/components/studio.js', '/components/archive.js', '/components/studio.css', '/components/sidebar.css', '/components/streaks.js', '/components/streaks.css'):
             super().do_GET()
         else:
             self.send_error(404)
