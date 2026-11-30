@@ -81,8 +81,8 @@ These images show the earlier Xattendo interface, before the current workspace r
 No Node.js build step is required. Installation is user-local.
 
 ```bash
-git clone git@github.com:mrcholer/my-42.git
-cd my-42
+git clone git@github.com:mrcholer/my-xattendo.git
+cd my-xattendo
 make install
 ```
 
@@ -209,7 +209,7 @@ If GNOME has not discovered the extension, log out and back in before enabling i
 ## Architecture
 
 ```text
-my-42/
+my-xattendo/
 ├── web/
 │   ├── index.html          # Dashboard markup and page templates
 │   ├── style.css           # Shared styling
