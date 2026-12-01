@@ -62,7 +62,7 @@ async function syncStartupSetting(enabled) {
 }
 
 $('open-settings').addEventListener('click', () => {
-  $('settings').showModal();
+  location.hash = '#/settings';
   syncStartupSetting();
 });
 startupSetting.addEventListener('change', () => syncStartupSetting(startupSetting.checked));
@@ -112,7 +112,7 @@ function showDashboard() {
   $('session-screen').hidden = true;
   $('sidebar').hidden = false;
   $('overview').hidden = false;
-  if (returnFocus) $('open-settings').focus();
+  if (returnFocus) document.getElementById('my42-page-heading')?.focus();
 }
 
 async function fetchSessions() {
@@ -128,7 +128,7 @@ function showSessionScreen() {
   $('day-report').hidden = true;
   $('signed-in-account').hidden = true;
   const opening = $('session-screen').hidden;
-  if ($('settings').open) $('settings').close();
+
   $('sidebar').hidden = true;
   $('overview').hidden = true;
   $('session-screen').hidden = false;

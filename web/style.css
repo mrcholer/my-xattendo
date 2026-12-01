@@ -656,3 +656,10 @@ html:has(dialog[open]),html.ui-drawer-scroll-lock{overflow:hidden}
 .table-wrap,.my42-heat-scroll{max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--muted) var(--surface)}
 :where(.table-wrap,.my42-heat-scroll):focus-visible{outline:2px solid var(--logged);outline-offset:2px}
 @media(max-width:850px){#sidebar .my42-side-toggle,#my42-nav-toggle,#my42-search-button,#v6-bell{min-width:var(--ui-touch);min-height:var(--ui-touch)}dialog[open]{max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain}}
+
+#settings-native #settings form{display:grid;gap:12px}#settings-native h2{margin:0 0 6px}.ui-empty-state{padding:18px 12px;text-align:center;border:1px dashed var(--border);border-radius:var(--studio-radius,12px);background:var(--surface)}.ui-empty-state p{margin:0}.v5-private #v5-toasts{display:none!important}
+:root[data-theme="light"]{--muted:#616477;--secondary:#505366}
+:root[data-theme="dark"]{--muted:#aeb0bd;--secondary:#d0d1da}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){min-width:0;max-width:100%}
+:where(select){vertical-align:middle}
+@media(max-width:600px){dialog[open]{width:calc(100% - 16px);max-width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:16px}.settings-field{gap:12px;flex-wrap:wrap}.v6-actions{flex-wrap:wrap}.v6-actions .button{min-height:40px}}
