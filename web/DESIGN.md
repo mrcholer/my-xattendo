@@ -62,3 +62,19 @@ Status: implemented = source change made; partial = scope still incomplete; unve
 ### Intentionally retained
 
 Route container #overview, legacy Attendance widgets, existing hash routes, preferences, custom theme system, all active data hooks and protocol behavior. The broad CSS cleanup is deliberately conservative because dynamically created elements and custom layouts depend on legacy selectors. The maskable SVG is a new standalone icon with an opaque background and central artwork.
+
+### Follow-up: card recovery states
+
+Shared `xattendoUI.showState` renders plain-text empty/error messages and optional Retry actions for Overview, Projects and Sessions. Loading regions expose `aria-busy`; request guards and existing abort logic are retained. This does not add polling, new requests or backend endpoints. Browser acceptance is still required.
+
+### Follow-up: appearance controls and frontend validation
+
+Appearance now groups preset accent, custom override, card radius, density, text size and reduced motion in one card. Existing preference storage keys and IDs remain stable. The inactive accent control is disabled so the override is explicit. Run `make test-ui` for static HTML, asset and cache validation; Node.js, when available, adds JavaScript syntax checking. The same static checks run under `make test`. Browser acceptance remains separate.
+
+### Follow-up: date and number presentation
+
+Overview fetch timestamps, notification times, Focus estimated finish, diagnostics and offline snapshot timestamps use the campus timezone (`Africa/Casablanca`) and 24-hour English formatting. Calendar dates remain UTC date-only values; attendance calculations, stored dates and elapsed-duration logic are unchanged. Analytics date labels use day-first English formatting. Numeric display regions use tabular digits. Static source checks are not a substitute for browser tests.
+
+### Follow-up: startup dependency correction
+
+The original synchronous body scripts ran before the deferred app.js. Deferring all body scripts while leaving app.js in the head changed that order and could cause app.js to call my42Live.start before live.js initialized. app.js now runs last, after all deferred components. Removed its duplicate sidebar active-link handler so navigation.js is the single route presentation owner. The static bootstrap test asserts app.js is last. Runtime acceptance still required.

@@ -4,7 +4,7 @@ if(!main||!api)return;
 const el=(tag,value='',cls='')=>{const n=document.createElement(tag);n.textContent=value;n.className=cls;return n};
 const finite=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 const fmt=n=>finite(n)?Math.floor(n/3600)+'h '+String(Math.floor(n%3600/60)).padStart(2,'0')+'m':'—';
-const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',minute:'2-digit'});
+const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const time=n=>clock.format(new Date(n));
 const profile=$('v7-profile'),projects=$('v7-projects'),timeline=$('v7-timeline'),rows=$('v7-rows'),status=$('v7-status'),date=$('v7-date');
 let request=null,key='',view='';
@@ -68,7 +68,7 @@ catalogBox.replaceChildren();catalogBox.append(group('Not registered · matching
 const closed=unregistered.filter(x=>x.availability==='closed'&&!isPython(x)),unknown=unregistered.filter(x=>x.availability==='unknown'&&!isPython(x));
 const details=el('details','','v74-details');details.append(el('summary','Closed / unknown projects ('+(closed.length+unknown.length)+')'),group('Not open',closed,'None confirmed closed.'),group('Availability unknown',unknown,'None.'));catalogBox.append(details,el('p',result.note+(result.complete?'':' Catalog may be incomplete.'),'v5-muted'));
 renderPython(registered,unregistered,true);focusSearch();
-}catch(e){if(!ctrl.signal.aborted&&catalogRequest===ctrl){catalogBox.replaceChildren(el('p','Unable to load project catalog: '+e.message,'v5-muted'));}}
+}catch(e){if(!ctrl.signal.aborted&&catalogRequest===ctrl){window.xattendoUI.showState(catalogBox,{kind:'error',title:'Project catalog unavailable',message:'Registration availability could not be loaded.',retry:()=>show(c)});}}
 }
 for(const c of courses){const button=el('button',(c.grade?c.grade+' at ':'')+(c.name||'Cursus'),'button');button.type='button';button.dataset.id=String(c.id);button.onclick=()=>show(c);controls.append(button)}
 if((p?.projects||[]).some(x=>!x.cursus_ids?.length)){const button=el('button','Unassigned projects','button');button.dataset.id='null';button.onclick=()=>show(null);controls.append(button)}
@@ -78,7 +78,7 @@ show(targetCourse===null?null:courses.find(c=>c.id===targetCourse)||courses.find
 function sessionView(d){
 timeline.replaceChildren();rows.replaceChildren();status.textContent=(d.notes||[]).join(' ');
 const lo=Date.parse(d.start),hi=Date.parse(d.end),cut=Math.min(hi,Date.parse(d.observed_through));
-if(!Number.isFinite(lo)||!Number.isFinite(hi)||!Number.isFinite(cut)||hi<=lo)return;
+if(!Number.isFinite(lo)||!Number.isFinite(hi)||!Number.isFinite(cut)||hi<=lo){window.xattendoUI.showState(timeline,{message:'No valid session interval is available for this date.'});return;}
 const interval=(data,type)=>(Array.isArray(data)?data:[]).flatMap(r=>{const a=Math.max(lo,Date.parse(r.start)),b=Math.min(cut,Date.parse(r.end));return b>a?[{a,b,type,host:r.host,ongoing:r.ongoing}]:[]}).sort((a,b)=>a.a-b.a);
 const loc=interval(d.locations,'Location'),locks=interval(d.locks,'Lock');
 function total(rs){let end=-Infinity,sum=0;for(const r of rs){sum+=Math.max(0,r.b-Math.max(r.a,end));end=Math.max(end,r.b)}return sum/1000}
@@ -92,7 +92,7 @@ if(!rows.children.length){const tr=el('tr'),td=el('td','No available interval re
 async function load(v){clear();if(main.hidden||api.read().prefs.privacy){profile.textContent='Privacy mode is on.';status.textContent='Privacy mode is on.';return}
 const ctrl=new AbortController();request=ctrl;const b=$(v==='profile'?'v7-profile-refresh':'v7-session-refresh');b.disabled=true;const target=v==='profile'?profile:status;target.textContent='Loading…';window.xattendoUI?.campusBusy(v,true);
 try{const d=await window.my42Live.request(v==='profile'?'profile':'sessions',v==='profile'?{}:{date:date.value},ctrl.signal);if(request!==ctrl||main.hidden||api.read().prefs.privacy)return;if(v==='profile')profileView(d);else sessionView(d)}
-catch(e){if(request===ctrl&&!ctrl.signal.aborted)target.textContent=e.message}finally{if(request===ctrl){request=null;b.disabled=false;window.xattendoUI?.campusBusy(v,false)}}}
+catch(e){if(request===ctrl&&!ctrl.signal.aborted){target.textContent='Unable to load campus data.';window.xattendoUI.showState(v==='profile'?profile:timeline,{kind:'error',title:v==='profile'?'Profile unavailable':'Session history unavailable',message:'Check the live connection or try again.',retry:()=>load(v)})}}finally{if(request===ctrl){request=null;b.disabled=false;window.xattendoUI?.campusBusy(v,false)}}}
 function route(){const s=api.read(),v=main.dataset.view,active=!main.hidden&&['profile','sessions'].includes(v);const next=active?[v,s.account,s.prefs.privacy].join('|'):'';if(next===key)return;key=next;if(!active){clear();view='';return}if(v==='sessions'){date.max=s.today;if(view!==v||!date.value)date.value=s.reportData?.date||s.today}view=v;load(v)}
 $('v7-profile-refresh').onclick=()=>load('profile');$('v7-session-refresh').onclick=()=>load('sessions');date.onchange=()=>date.value&&date.value<=api.read().today&&load('sessions');
 new MutationObserver(route).observe(main,{attributes:true,attributeFilter:['data-view','hidden']});new MutationObserver(route).observe(document.documentElement,{attributes:true,attributeFilter:['class']});window.addEventListener('my42:state',route);

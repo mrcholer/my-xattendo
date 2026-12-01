@@ -144,3 +144,5 @@ html.v6-reduce .my42-segmented i,html.v6-reduce #my42-period-bar{transition:none
 .my42-attendance-connection[data-state=live]::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--recorded) 15%,transparent)}
 
 .my42-profile-name h2{min-width:0;overflow-wrap:anywhere}.my42-identity>div:last-child{min-width:0}.my42-banner-actions{min-width:0}.my42-heat-scroll{overflow-x:auto}
+
+.my42-chart>.ui-state{width:100%;align-self:center}.my42-list>.ui-state{margin:4px 0}.my42-list[aria-busy=true]{min-width:0}

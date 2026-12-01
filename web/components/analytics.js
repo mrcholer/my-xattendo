@@ -3,9 +3,9 @@
   const main = $('overview'), page = $('analytics-page');
   const periodButtons = [...page.querySelectorAll('[data-period]')];
   const preview = page.hasAttribute('data-preview');
-  const dateFmt = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-  const shortFmt = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',timeZone:'UTC'});
-  const weekFmt = new Intl.DateTimeFormat('en-US', {weekday:'short',timeZone:'UTC'});
+  const dateFmt = new Intl.DateTimeFormat('en-GB', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const shortFmt = new Intl.DateTimeFormat('en-GB', {month:'short',day:'numeric',timeZone:'UTC'});
+  const weekFmt = new Intl.DateTimeFormat('en-GB', {weekday:'short',timeZone:'UTC'});
   const date = str => new Date(str.slice(0,10) + 'T12:00:00Z');
   const number = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
   const validDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) && Number.isFinite(date(v).getTime());

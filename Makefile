@@ -4,7 +4,7 @@ PYTHON ?= python3
 PORT ?= 47831
 ARGS ?=
 
-.PHONY: mini dependencies update restart help web stats run once json locks collect snapshot migrate-history install uninstall test gnome
+.PHONY: mini dependencies update restart help web stats run once json locks collect snapshot migrate-history install uninstall test test-ui gnome
 
 help:
 	@printf '%s\n' \
@@ -25,6 +25,7 @@ help:
 	  '  make uninstall  Stop website, remove command and startup; preserve history' \
 	  '  make mini       Launch the floating My 42 Mini timer' \
 	  '  make test       Run the offline test suite' \
+	  '  make test-ui    Check frontend markup, assets and optional JS syntax' \
 	  '' \
 	  'Options: PYTHON=python3 ARGS="--refresh 30"' \
 	  'Example: make once ARGS="--date 2026-11-14"' \
@@ -79,6 +80,9 @@ uninstall:
 
 test:
 	$(PYTHON) -m unittest -v
+
+test-ui:
+	$(PYTHON) -m unittest -v test_frontend
 
 gnome:
 	$(PYTHON) install-gnome-extension.py

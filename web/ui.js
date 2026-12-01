@@ -50,7 +50,16 @@ else if(['sessions','history','insights','focus'].includes(kind)){const chart=no
 else {for(let i=0;i<4;i++){const row=node('div','v73-skeleton-row');row.append(line('38%'),line('22%'));root.append(row)}}return root}
 const busyNodes=new Map();
 function setSkeleton(target,kind,on){if(!target)return;const existing=busyNodes.get(target);if(on){if(existing)return;const sk=skeleton(kind);target.before(sk);target.classList.add('v73-loading-target');target.setAttribute('aria-busy','true');busyNodes.set(target,sk)}else if(existing){existing.remove();target.classList.remove('v73-loading-target');target.removeAttribute('aria-busy');busyNodes.delete(target)}}
-window.xattendoUI={campusBusy(v,on){if(v==='profile'){setSkeleton($('v7-profile'),v,on);setSkeleton($('v7-projects'),'reports',on)}else{setSkeleton($('v7-timeline'),v,on);setSkeleton($('v7-rows')?.closest('.table-wrap'),'reports',on)}}};
+function showState(target,{message,title='',kind='empty',retry}={}){
+ if(!target)return;
+ target.removeAttribute('aria-busy');
+ const panel=node('div','ui-state ui-state-'+kind),body=node('div','ui-state-copy');
+ if(title){const heading=node('strong','ui-state-title');heading.textContent=title;body.append(heading)}
+ const detail=node('p','ui-state-detail');detail.textContent=message||'No data available.';body.append(detail);panel.append(body);
+ if(typeof retry==='function'){const b=node('button','button ui-state-retry');b.type='button';b.textContent='Retry';b.addEventListener('click',retry);panel.append(b)}
+ target.replaceChildren(panel);
+}
+window.xattendoUI={showState,campusBusy(v,on){if(v==='profile'){setSkeleton($('v7-profile'),v,on);setSkeleton($('v7-projects'),'reports',on)}else{setSkeleton($('v7-timeline'),v,on);setSkeleton($('v7-rows')?.closest('.table-wrap'),'reports',on)}}};
 const dataPages={calendar:'v6-calendar',reports:'v6-month-metrics',insights:'v6-forecast-chart',focus:'v6-focus-metrics'};
 function reportLoading(){const view=main.dataset.view,waiting=!main.hidden&&$('refresh').disabled&&$('day-report').hidden;for(const [kind,id] of Object.entries(dataPages))setSkeleton($(id),kind,waiting&&view===kind);setSkeleton($('v6-connections'),'reports',!main.hidden&&view==='system'&&$('v6-check').disabled);}
 const observer=new MutationObserver(reportLoading);observer.observe(main,{attributes:true,attributeFilter:['data-view','hidden']});observer.observe($('refresh'),{attributes:true,attributeFilter:['disabled']});observer.observe($('day-report'),{attributes:true,attributeFilter:['hidden']});observer.observe($('v6-check'),{attributes:true,attributeFilter:['disabled']});reportLoading();
