@@ -66,3 +66,7 @@ Route container #overview, legacy Attendance widgets, existing hash routes, pref
 ### Follow-up: card recovery states
 
 Shared `xattendoUI.showState` renders plain-text empty/error messages and optional Retry actions for Overview, Projects and Sessions. Loading regions expose `aria-busy`; request guards and existing abort logic are retained. This does not add polling, new requests or backend endpoints. Browser acceptance is still required.
+
+### Follow-up: appearance controls and frontend validation
+
+Appearance now groups preset accent, custom override, card radius, density, text size and reduced motion in one card. Existing preference storage keys and IDs remain stable. The inactive accent control is disabled so the override is explicit. Run `make test-ui` for static HTML, asset and cache validation; Node.js, when available, adds JavaScript syntax checking. The same static checks run under `make test`. Browser acceptance remains separate.

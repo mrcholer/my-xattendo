@@ -10,7 +10,8 @@ for(const [id,label,size]of defs)if(!layout.some(x=>x.id===id)){const i=id==='st
 const theme={accent:/^#[0-9a-f]{6}$/i.test(saved.accent)?saved.accent:'#a99aff',custom:saved.custom===true,radius:[8,12,18].includes(saved.radius)?saved.radius:12,font:[13,14,16].includes(saved.font)?saved.font:14};
 function save(){try{localStorage.setItem(key,JSON.stringify({...theme,layout}))}catch{}}
 const top=document.createElement('div'),right=document.createElement('div');top.className='my42-attendance-block';right.className='my42-attendance-stack';
-function apply(){for(const item of layout){const card=cards.get(item.id);if(!card)continue;card.hidden=!item.on;card.style.setProperty('--studio-span',item.size);grid.append(card)}top.remove();right.remove();
+function syncAccentControls(){const preset=$('v6-accent'),color=$('my42-custom-accent');preset.disabled=theme.custom;color.disabled=!theme.custom}
+function apply(){syncAccentControls();for(const item of layout){const card=cards.get(item.id);if(!card)continue;card.hidden=!item.on;card.style.setProperty('--studio-span',item.size);grid.append(card)}top.remove();right.remove();
  const i=layout.findIndex(item=>item.id==='attendance'),group=layout.slice(i,i+3);
  if(i>=0&&group.length===3&&group[0].id==='attendance'&&group[0].size===6&&group[1].id==='sync'&&group[1].size===3&&group[2].id==='python'&&group[2].size===3){
   const att=cards.get('attendance'),sync=cards.get('sync'),python=cards.get('python');
