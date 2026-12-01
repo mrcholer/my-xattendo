@@ -102,3 +102,7 @@ Run 46693944153 passed Firefox and the static frontend suite but reported Chromi
 ### Narrow profile and heatmap follow-up
 
 CI run 46695456986 verified all 119 offline tests and Firefox. Chromium still overflowed at 360px; its diagnostic output identified profile eyebrow, button, heat legend and heat action elements. Narrow profile uses bounded grid tracks, full-width action controls and smaller avatar; heat legend and selected-day actions wrap in bounded tracks while the heatmap remains independently scrollable. No global horizontal clipping was introduced. Cache 39. Awaiting Chromium verification.
+
+### Post-merge follow-up
+
+Run 46696412018 passed all jobs, but run 46697462739 reproduced intermittent Chromium overflow on an unnamed action anchor. Bound narrow Overview action buttons and include text and parent identifiers in overflow diagnostics. Added mobile drawer Escape/focus-return coverage. Cache 40. Verification pending; contrast and real campus acceptance remain open.
