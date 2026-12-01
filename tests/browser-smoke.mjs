@@ -1,7 +1,11 @@
-import { chromium } from 'playwright';
+import { chromium, firefox } from 'playwright';
 import assert from 'node:assert/strict';
 
-const browser = await chromium.launch({headless:true});
+const engine = process.argv[2] || 'chromium';
+const engines = {chromium, firefox};
+assert.ok(Object.hasOwn(engines,engine),'Unknown browser: '+engine);
+const browser = await engines[engine].launch({headless:true});
+console.log('Browser:',engine);
 const context = await browser.newContext({viewport:{width:1440,height:900},timezoneId:'Africa/Casablanca',serviceWorkers:'block'});
 const page = await context.newPage();
 const errors=[];
@@ -50,7 +54,8 @@ try{
   }
   for(const theme of ['light','dark','system']){
     await page.locator('#theme').selectOption(theme);
-    assert.ok(['light','dark'].includes(await page.locator('html').getAttribute('data-theme')));
+    const expected = theme === 'system' ? await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : theme;
+    assert.equal(await page.locator('html').getAttribute('data-theme'),expected);
   }
   await page.locator('#v5-private').check();
   await page.evaluate(()=>location.hash='#/calendar');

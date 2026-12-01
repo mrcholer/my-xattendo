@@ -90,3 +90,7 @@ The Frontend checks workflow runs `make test-ui` on pushes to main and ui-audit-
 ### Browser smoke validation
 
 CI additionally serves the static frontend on localhost and runs Chromium via Playwright (test-only dependency). The fixture intercepts WebSocket and API requests and blocks external network traffic. It checks startup, route navigation, theme selection, calendar privacy labels, viewport overflow and command dialog keyboard behavior. Synthetic responses do not validate real campus services, backend calculations or integrations. Firefox and real campus acceptance remain separate. The first browser result must be reviewed before claiming a pass.
+
+### Verified Chromium baseline and expanded CI
+
+GitHub Actions run [46693543093](https://github.com/mrcholer/my-xattendo/actions/runs/46693543093) passed all six static checks and the synthetic Chromium smoke test at commit 2206a458. The browser log confirms fourteen routes and seven Overview viewport widths, with no captured runtime errors. The next workflow adds Firefox as an independent matrix job and runs the existing offline Python regression suite in addition to frontend checks. Theme checks now assert the actual requested theme, including the system preference. These expanded checks must pass before claiming cross-browser or backend regression coverage. Real campus acceptance and exhaustive accessibility/contrast testing remain manual.
