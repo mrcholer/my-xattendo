@@ -18,7 +18,7 @@ function render(force=false){
  const offset=(new Date(start+'T12:00:00Z').getUTCDay()+6)%7,base=shift(start,-offset),weeks=Math.floor((Date.parse(fullEnd)-Date.parse(base))/604800000)+1;grid.style.setProperty('--heat-weeks',weeks);
  ['Mon','','Wed','','Fri','','Sun'].forEach((d,i)=>cell('span',d,1,i+2));
  let month='',total=0,active=0,known=0,longest=0,run=0;
- for(let w=0;w<weeks;w++)for(let j=0;j<7;j++){const d=shift(base,w*7+j);if(d<start||d>fullEnd)continue;const m=d.slice(0,7);if(m!==month){month=m;cell('span',new Date(d+'T12:00:00Z').toLocaleString('en',{month:'short',timeZone:'UTC'}),w+2,1)}
+ for(let w=0;w<weeks;w++)for(let j=0;j<7;j++){const d=shift(base,w*7+j);if(d<start||d>fullEnd)continue;const m=d.slice(0,7);if(m!==month){month=m;cell('span',new Date(d+'T12:00:00Z').toLocaleString('en-GB',{month:'short',timeZone:'UTC'}),w+2,1)}
  const h=records.get(d),future=d>end;const b=cell('button','',w+2,j+2);b.type='button';b.dataset.date=d;b.dataset.level=future?'future':h===undefined?'unknown':h===0?'0':h<2?'1':h<5?'2':h<8?'3':'4';b.disabled=future;b.title=d+' · '+(future?'Future date':h===undefined?'No record':fmt(h));b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d===selected));b.onclick=()=>selectDay(d);
  if(!future){if(h!==undefined){known++;total+=h;if(h>0)active++}run=h>0?run+1:0;longest=Math.max(longest,run)}}
  let streak=0,d=today;if(!records.has(d)||records.get(d)===0)d=shift(d,-1);while(records.get(d)>0){streak++;d=shift(d,-1)}

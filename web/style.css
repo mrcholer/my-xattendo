@@ -685,3 +685,6 @@ html.v5-private :is(#my42-ws-diagnostics,#v6-offline-meta,#v6-offline-rows,#v6-f
 .ui-state-error{border-style:solid}
 .ui-state-retry{flex:none;min-height:36px}
 @media(max-width:390px){.ui-state{align-items:flex-start;flex-wrap:wrap}.ui-state-retry{min-height:40px}}
+
+/* Stable numeric alignment across changing attendance values and tables. */
+#overview :is(.v6-metric strong,.analytics-value,.v5-number,.metric-value,.my42-attendance-time,.my42-chart-track,.my42-pill,.table-wrap td,#v6-focus-time,.v7-axis,.v6-session-axis){font-variant-numeric:tabular-nums}

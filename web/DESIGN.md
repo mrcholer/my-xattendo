@@ -70,3 +70,7 @@ Shared `xattendoUI.showState` renders plain-text empty/error messages and option
 ### Follow-up: appearance controls and frontend validation
 
 Appearance now groups preset accent, custom override, card radius, density, text size and reduced motion in one card. Existing preference storage keys and IDs remain stable. The inactive accent control is disabled so the override is explicit. Run `make test-ui` for static HTML, asset and cache validation; Node.js, when available, adds JavaScript syntax checking. The same static checks run under `make test`. Browser acceptance remains separate.
+
+### Follow-up: date and number presentation
+
+Overview fetch timestamps, notification times, Focus estimated finish, diagnostics and offline snapshot timestamps use the campus timezone (`Africa/Casablanca`) and 24-hour English formatting. Calendar dates remain UTC date-only values; attendance calculations, stored dates and elapsed-duration logic are unchanged. Analytics date labels use day-first English formatting. Numeric display regions use tabular digits. Static source checks are not a substitute for browser tests.

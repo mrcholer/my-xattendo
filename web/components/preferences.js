@@ -1,7 +1,7 @@
 (() => {
   const $=id=>document.getElementById(id), main=$('overview'), root=document.documentElement, preview=$('analytics-page').hasAttribute('data-preview');
   const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
-  const dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}), timeFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',minute:'2-digit'});
+  const dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}), timeFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const keyDay=d=>{const p=Object.fromEntries(dayFmt.formatToParts(d).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`};
   const nowDay=()=>preview?'2026-11-24':keyDay(new Date()), shift=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10), fmt=s=>valid(s)?`${Math.floor(s/3600)}h ${String(Math.floor(s%3600/60)).padStart(2,'0')}m`:'—';
   const set=(id,v)=>$(id).textContent=v, make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};

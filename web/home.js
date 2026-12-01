@@ -97,7 +97,7 @@ function attendance(s){
  const sig=JSON.stringify([r,d?.locks?.locked_seconds,d?.errors,s.prefs.goal,$('attendo-state').dataset.state,$('refresh').disabled]);if(sig===signature)return;signature=sig;
  const session=$('attendo-state').dataset.state;
  pill('my42-sync-state',session==='signed-in'?'Signed in':session==='signed-out'?'Sign in required':'Checking',session==='signed-in'?'ok':'');
- set('my42-sync-user',r?.username?'Connected as '+r.username:'Campus account');set('my42-sync-note',r?.attendo_fetched_at?'Last fetch: '+new Date(r.attendo_fetched_at).toLocaleString():'Attendance refresh uses the existing local server.');
+ set('my42-sync-user',r?.username?'Connected as '+r.username:'Campus account');set('my42-sync-note',r?.attendo_fetched_at?'Last fetch: '+new Date(r.attendo_fetched_at).toLocaleString('en-GB',{timeZone:'Africa/Casablanca',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'Attendance refresh uses the existing local server.');
  const isToday=d?.date===s.today;
  set('my42-day',isToday?'Today':d?.date||'Selected day');
  set('my42-net',clock(r?.logged_seconds));
@@ -117,7 +117,7 @@ function attendance(s){
  set('my42-chart-note',period?'Current period · recorded hours':chartPeriod?'Previous completed period · recorded hours':'No period data available');const chart=$('my42-chart');chart.replaceChildren();const days=(chartPeriod?.days||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const ceiling=Math.max(8,...days.map(x=>valid(x.hours)?x.hours:0));
  for(const day of days){const item=el('div','','my42-chart-item'),track=el('div','','my42-chart-track'),bar=el('i');const known=day.counted===true&&valid(day.hours);track.append(el('span',known?day.hours.toFixed(1)+'h':'—'));bar.style.height=(known?Math.min(85,day.hours/ceiling*85):3)+'px';bar.dataset.unknown=String(!known);track.append(bar);item.append(track,el('small',String(day.date||'').slice(5)));item.title=String(day.date||'')+' · '+(known?fmt(day.hours*3600):'Not counted / unavailable');chart.append(item)}
  if(!days.length)blank('my42-chart','No recorded period data yet.');
- const updates=$('my42-updates');updates.replaceChildren();if(r?.attendo_fetched_at)updates.append(row('Attendance fetched',new Date(r.attendo_fetched_at).toLocaleTimeString(),'ok'));for(const warning of [...(d?.errors||[]),...(r?.warnings||[])].slice(0,4)){const n=el('p',String(warning),'my42-note');updates.append(n)}if(!updates.children.length)blank('my42-updates','No recent synchronization messages.');
+ const updates=$('my42-updates');updates.replaceChildren();if(r?.attendo_fetched_at)updates.append(row('Attendance fetched',new Date(r.attendo_fetched_at).toLocaleTimeString('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),'ok'));for(const warning of [...(d?.errors||[]),...(r?.warnings||[])].slice(0,4)){const n=el('p',String(warning),'my42-note');updates.append(n)}if(!updates.children.length)blank('my42-updates','No recent synchronization messages.');
  $('my42-refresh').disabled=$('refresh').disabled;
 }
 select.onchange=()=>{course=profile?.profile?.cursus?.find(x=>String(x.id)===select.value)||null;loadCatalog()};
