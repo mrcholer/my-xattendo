@@ -9,10 +9,13 @@
   function applyTheme() {
     document.documentElement.dataset.theme = preference === 'system'
       ? (system.matches ? 'dark' : 'light') : preference;
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta){const page=getComputedStyle(document.documentElement).getPropertyValue('--page').trim();meta.content=page||(document.documentElement.dataset.theme==='dark'?'#101114':'#f4f5f8');}
   }
   applyTheme();
   system.addEventListener('change', applyTheme);
   document.addEventListener('DOMContentLoaded', () => {
+    applyTheme();
     const selector = document.getElementById('theme');
     selector.value = preference;
     selector.addEventListener('change', () => {

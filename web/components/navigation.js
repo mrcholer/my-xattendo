@@ -18,6 +18,11 @@
     history: ['Lock history', 'Review screen-lock periods and total locked time.', 'Screen-lock activity'],
     attendance: ['Attendance', 'Explore recorded attendance by period and day.', 'Attendance records']
   };
+  const heading = document.getElementById('my42-page-heading');
+  const skip = document.getElementById('my42-skip');
+  function syncSkip(){skip.hidden=main.hidden}
+  skip.addEventListener('click',event=>{event.preventDefault();heading.focus();heading.scrollIntoView({block:'start'})});
+  new MutationObserver(syncSkip).observe(main,{attributes:true,attributeFilter:['hidden']});syncSkip();
   let current;
   function render() {
     const requested = location.hash.replace(/^#\/?/, '');
@@ -49,6 +54,7 @@
       void main.offsetWidth;
       main.classList.add('view-enter');
       window.scrollTo({top: 0, behavior: 'instant'});
+      if (!main.hidden) heading.focus({preventScroll:true});
     }
   }
   window.addEventListener('hashchange', render);

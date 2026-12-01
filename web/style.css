@@ -644,3 +644,15 @@ footer {margin-top:6px}
 
 .v74-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}.v74-tabs button[aria-pressed=true]{background:var(--accent-soft);color:var(--logged);border-color:var(--logged)}.v74-python{margin-top:24px;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}.v74-python>h3{margin:0;font-size:15px}.v74-details{margin-top:16px;border:1px solid var(--border);padding:12px;border-radius:8px}.v74-details summary{cursor:pointer;color:var(--secondary);font-size:12px}
 
+
+/* Shared UI foundations. Preserve existing theme and route selectors. */
+:root{--ui-space-1:4px;--ui-space-2:8px;--ui-space-3:12px;--ui-space-4:16px;--ui-space-6:24px;--ui-motion:150ms;--ui-touch:40px;--ui-z-skip:1000}
+.ui-symbols{position:absolute;overflow:hidden;pointer-events:none}
+.ui-skip{position:fixed;z-index:var(--ui-z-skip);top:12px;left:12px;padding:12px 16px;background:var(--card);color:var(--ink);border:2px solid var(--logged);border-radius:8px;transform:translateY(-200%)}.ui-skip:focus{transform:none}
+.ui-noscript{margin:16px;padding:16px;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:8px}
+#my42-page-heading:focus{outline:none}#my42-page-heading:focus-visible{outline:2px solid var(--logged);outline-offset:4px}
+html:has(dialog[open]),html.ui-drawer-scroll-lock{overflow:hidden}
+.session-card .brand::before{content:'42';font-size:18px}
+.table-wrap,.my42-heat-scroll{max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--muted) var(--surface)}
+:where(.table-wrap,.my42-heat-scroll):focus-visible{outline:2px solid var(--logged);outline-offset:2px}
+@media(max-width:850px){#sidebar .my42-side-toggle,#my42-nav-toggle,#my42-search-button,#v6-bell{min-width:var(--ui-touch);min-height:var(--ui-touch)}dialog[open]{max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain}}

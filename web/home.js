@@ -8,7 +8,9 @@ const set=(id,v)=>{$(id).textContent=v};
 function clock(n){if(!valid(n))return '—';const t=Math.floor(n);return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')}
 const progress=(value,target)=>valid(value)&&valid(target)&&target>0?Math.min(100,100*value/target):null;
 function progressARIA(id,p){const e=$(id);if(p===null){e.removeAttribute('aria-valuenow');e.setAttribute('aria-valuetext','Unavailable')}else{e.setAttribute('aria-valuenow',String(Math.round(p)));e.setAttribute('aria-valuetext',Math.round(p)+'% completed')}}
-const segments=[...$('my42-day-bar').children];
+const dayBar=$('my42-day-bar');
+if(!dayBar.children.length){const fragment=document.createDocumentFragment();for(let i=0;i<36;i++){const segment=document.createElement('span');segment.setAttribute('aria-hidden','true');segment.append(document.createElement('i'));fragment.append(segment)}dayBar.append(fragment)}
+const segments=[...dayBar.children];
 function dailyProgress(p){set('my42-day-percent',p===null?'—':Math.round(p)+'%');progressARIA('my42-day-bar',p);for(let i=0;i<segments.length;i++)segments[i].firstElementChild.style.width=(p===null?0:Math.min(100,Math.max(0,p*segments.length-i*100)))+'%'}
 function periodProgress(p){$('my42-period-bar').style.width=(p??0)+'%';progressARIA('my42-period-progress',p)}
 function attendanceStatus(s=api.read()){const badge=$('my42-attendance-connection'),d=s.reportData,r=d?.report,t=window.my42Live?.timerFor(r,d?.date);let label='Waiting for data',state='waiting';if(!s.prefs.privacy&&r){if(d.date!==s.today){label='Historical';state='history'}else if(t?.state==='running'){label='Live estimate';state='live'}else if(t?.state==='locked'){label='Locked · paused';state='stale'}else if(t?.state==='unverified'){label='Waiting for Intra totals';state='stale'}else if(t?.state==='lock-unavailable'){label='Lock state unavailable';state='stale'}else{label='Last snapshot';state='stale'}}badge.dataset.state=state;badge.textContent=label}
