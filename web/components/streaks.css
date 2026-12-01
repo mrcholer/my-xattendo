@@ -1,6 +1,6 @@
 
 .my42-profile-name{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
-.my42-profile-name h1{min-width:0}
+.my42-profile-name h2{min-width:0}
 .my42-streak-trigger{display:inline-flex;align-items:center;gap:4px;color:var(--streak-color,#ff983d);background:transparent;border:0;padding:4px 3px;font-weight:750;font-size:14px;line-height:1;cursor:pointer;font-variant-numeric:tabular-nums;flex:none}
 .my42-streak-trigger[hidden]{display:none!important}
 .my42-streak-trigger:hover{filter:brightness(1.2)}
