@@ -674,3 +674,5 @@ html.v5-private :is(#v6-calendar-open,#v5-heat-detail,#signed-in-account){visibi
 #overview :is(.my42-title,.analytics-card-heading)>:is(button,select){flex-shrink:0;max-width:100%}
 #overview :is(.metric-value,.my42-attendance-time,#v6-focus-time){font-variant-numeric:tabular-nums}
 @media(max-width:390px){#overview .analytics-card-heading,#overview .my42-title{flex-wrap:wrap;gap:8px}#overview .v6-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#overview .v6-metric{padding:10px}#overview .v6-metric strong{font-size:19px;overflow-wrap:anywhere}#overview .v6-card{padding:14px}#overview .v6-calendar{min-width:0;gap:3px}#overview .v6-day{min-width:0;padding:4px}}
+
+html.v5-private :is(#my42-ws-diagnostics,#v6-offline-meta,#v6-offline-rows,#v6-focus-progress){visibility:hidden!important}html.v5-private #v6-calendar{pointer-events:auto!important}html.v5-private #v6-calendar .v6-day{pointer-events:none}html.v5-private #v6-calendar .v6-day:focus-visible{outline:none}
