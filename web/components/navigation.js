@@ -31,7 +31,7 @@
     main.querySelector('.page-heading p').textContent = description;
     main.querySelector('.breadcrumb strong').textContent = title;
     main.querySelector('.section-kicker').textContent = section;
-    document.title = 'My 42 · ' + title;
+    document.title = title + ' · My 42';
     const subnav=document.getElementById('my42-subnav');
     const groups=[['attendance','focus'],['analytics','calendar','reports','insights'],['sessions','history'],['settings','notifications','customize','system']];
     const group=groups.find(g=>g.includes(view));
