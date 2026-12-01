@@ -44,7 +44,8 @@
     if(group)for(const id of group){const a=document.createElement('a');a.href='#/'+id;a.textContent=({attendance:'Daily attendance',focus:'Focus',analytics:'Analytics',calendar:'Calendar',reports:'Reports',insights:'Forecast',sessions:'Sessions',history:'Lock history',settings:'Preferences',notifications:'Notifications',customize:'Appearance',system:'Diagnostics'})[id];if(id===view)a.setAttribute('aria-current','page');subnav.append(a)}
     for (const link of links) {
       const groups={history:'sessions',calendar:'analytics',reports:'analytics',insights:'analytics',notifications:'settings',customize:'settings',system:'settings',focus:'attendance'};
-      const active = link.dataset.view === (groups[view]||view);
+      const exact = links.some(item=>item.dataset.view===view);
+      const active = link.dataset.view === (exact?view:(groups[view]||view));
       link.classList.toggle('active', active);
       if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');

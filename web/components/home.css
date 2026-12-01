@@ -1,5 +1,5 @@
 /* My 42 — profile-first campus dashboard */
-:root[data-theme="dark"]{--page:#101114;--surface:#151619;--card:#1c1e22;--border:#34363d;--hover:#292b31;--secondary:#d0d1da;--muted:#a0a3af;--accent-soft:#302b43;--selected:#292730;--hero-glow:#282331}
+:root[data-theme="dark"]{--page:#101114;--surface:#151619;--card:#1c1e22;--border:#34363d;--hover:#292b31;--secondary:#d0d1da;--muted:#aeb0bd;--accent-soft:#302b43;--selected:#292730;--hero-glow:#282331}
 :root{--panel-radius:12px;--sidebar-width:218px}
 #my42-home{display:grid;gap:14px;margin-bottom:22px;min-width:0}
 #overview[data-view=overview] .dashboard-content{max-width:1700px;padding-top:18px}

@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),api=window.xattendoV6,main=$('overview')
 const open=()=>root.classList.contains('my42-mobile-open');
 function state(){
  const s=api.read(),drawer=mobile.matches&&open()&&!main.hidden,expanded=mobile.matches?drawer:!s.prefs.collapsed;
- sidebar.inert=main.hidden||(mobile.matches&&!drawer);scrim.inert=!drawer;main.inert=drawer;root.classList.toggle('ui-drawer-scroll-lock',drawer);
+ sidebar.inert=main.hidden||(mobile.matches&&!drawer);scrim.inert=!drawer;main.inert=drawer;$('my42-skip').inert=drawer;root.classList.toggle('ui-drawer-scroll-lock',drawer);
  for(const b of [toggle,collapse]){b.setAttribute('aria-expanded',String(expanded));b.setAttribute('aria-label',expanded?(mobile.matches?'Close navigation':'Collapse sidebar'):(mobile.matches?'Open navigation':'Expand sidebar'));b.title=b.getAttribute('aria-label')}
  if(main.hidden||s.prefs.privacy){$('my42-nav-avatar').replaceChildren(document.createTextNode('42'));delete $('my42-nav-avatar').dataset.avatarKey;menu.open=false}
 }

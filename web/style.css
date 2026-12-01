@@ -663,3 +663,14 @@ html:has(dialog[open]),html.ui-drawer-scroll-lock{overflow:hidden}
 :where(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){min-width:0;max-width:100%}
 :where(select){vertical-align:middle}
 @media(max-width:600px){dialog[open]{width:calc(100% - 16px);max-width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:16px}.settings-field{gap:12px;flex-wrap:wrap}.v6-actions{flex-wrap:wrap}.v6-actions .button{min-height:40px}}
+
+/* Privacy is a presentation safeguard, not an encryption boundary. */
+html.v5-private :is(.metric-value,.period-gauge,.period-totals,#locked,.analytics-value,.analytics-chart,.analytics-selected strong,.analytics-goal-values,.analytics-progress,.analytics-breakdown tbody,.v5-number,#v5-heatmap,#v5-heat-detail,#periods,.attendance-days,.goal-foot,.goal-line,.progress,.v5-timeline,#v5-event-count,.v5-planner-top,#v5-estimate-note,.v5-heatmap-card .v5-heat-footer,#v6-pages .v6-metric strong,#v6-pages .v6-insight p,#v6-pages .v6-day small,#v6-pages .table-wrap,#v6-pages .v6-chart,#v6-pages #v6-focus-time,#v6-pages #v6-calendar-detail,#v6-pages #v6-forecast-note,#v6-widgets .v6-widget-body,#v6-advanced .v6-chart){visibility:hidden!important;pointer-events:none!important;filter:none!important}
+html.v5-private :is(#v5-heatmap,#v6-calendar,.v6-miniheat,.v6-session-track,.analytics-chart){pointer-events:none!important}
+html.v5-private :is(#v6-calendar-open,#v5-heat-detail,#signed-in-account){visibility:hidden!important}
+#overview :is(.card,.v6-card,.my42-card){min-width:0}
+#overview .dashboard-content{min-width:0}
+#overview :is(.my42-title,.analytics-card-heading)>div{min-width:0;overflow-wrap:anywhere}
+#overview :is(.my42-title,.analytics-card-heading)>:is(button,select){flex-shrink:0;max-width:100%}
+#overview :is(.metric-value,.my42-attendance-time,#v6-focus-time){font-variant-numeric:tabular-nums}
+@media(max-width:390px){#overview .analytics-card-heading,#overview .my42-title{flex-wrap:wrap;gap:8px}#overview .v6-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#overview .v6-metric{padding:10px}#overview .v6-metric strong{font-size:19px;overflow-wrap:anywhere}#overview .v6-card{padding:14px}#overview .v6-calendar{min-width:0;gap:3px}#overview .v6-day{min-width:0;padding:4px}}
