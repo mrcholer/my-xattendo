@@ -82,3 +82,7 @@ The original synchronous body scripts ran before the deferred app.js. Deferring 
 ### Follow-up: shared state styles and privacy navigation
 
 Derived widgets reuse the same empty-state markup as Overview and Campus pages (with an equivalent early-bootstrap fallback). Removed redundant empty-state styling, a duplicate narrow-header declaration, and conflicting calendar pointer/focus overrides. Calendar hours and tooltips remain redacted in privacy mode; ordinary date navigation remains keyboard accessible. Shared error states clear an active skeleton before displaying recovery controls. Cache version 37. This is targeted cleanup, not a complete unused-CSS elimination. Runtime verification remains pending.
+
+### Continuous validation
+
+The Frontend checks workflow runs `make test-ui` on pushes to main and ui-audit-fix, pull requests to main, and manual dispatch. It uses Python 3.12 and Node 22, needs no campus credentials, and has read-only repository permissions. It does not exercise the backend or replace browser acceptance tests. Review its actual result before merging.
