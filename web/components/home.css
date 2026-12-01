@@ -146,3 +146,5 @@ html.v6-reduce .my42-segmented i,html.v6-reduce #my42-period-bar{transition:none
 .my42-profile-name h2{min-width:0;overflow-wrap:anywhere}.my42-identity>div:last-child{min-width:0}.my42-banner-actions{min-width:0}.my42-heat-scroll{overflow-x:auto}
 
 .my42-chart>.ui-state{width:100%;align-self:center}.my42-list>.ui-state{margin:4px 0}.my42-list[aria-busy=true]{min-width:0}
+
+@media(max-width:420px){.my42-attendance-hero{flex-wrap:wrap}.my42-attendance-percent{max-width:100%}.my42-card :is(.my42-pill,.my42-note){overflow-wrap:anywhere;white-space:normal}.my42-identity{max-width:100%}}

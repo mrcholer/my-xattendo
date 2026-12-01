@@ -69,7 +69,7 @@ try{
   for(const width of [360,390,768,1024,1280,1440,1920]){
     await page.setViewportSize({width,height:900});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+    const dimensions=await page.evaluate(()=>{const width=document.documentElement.clientWidth,scroll=document.documentElement.scrollWidth;const overflow=scroll>width+2?[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>width+2&&!e.closest('.my42-heat-scroll,.table-wrap,.my42-chart')}).map(e=>({tag:e.tagName,id:e.id,className:typeof e.className==='string'?e.className:'',right:Math.round(e.getBoundingClientRect().right)})).slice(0,25):[];return {width,scroll,overflow}});
     assert.ok(dimensions.scroll<=dimensions.width+2,'Horizontal overflow at '+width+': '+JSON.stringify(dimensions));
     console.log('Viewport:',width);
   }

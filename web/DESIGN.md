@@ -94,3 +94,7 @@ CI additionally serves the static frontend on localhost and runs Chromium via Pl
 ### Verified Chromium baseline and expanded CI
 
 GitHub Actions run [46693543093](https://github.com/mrcholer/my-xattendo/actions/runs/46693543093) passed all six static checks and the synthetic Chromium smoke test at commit 2206a458. The browser log confirms fourteen routes and seven Overview viewport widths, with no captured runtime errors. The next workflow adds Firefox as an independent matrix job and runs the existing offline Python regression suite in addition to frontend checks. Theme checks now assert the actual requested theme, including the system preference. These expanded checks must pass before claiming cross-browser or backend regression coverage. Real campus acceptance and exhaustive accessibility/contrast testing remain manual.
+
+### Expanded CI findings
+
+Run 46693944153 passed Firefox and the static frontend suite but reported Chromium document overflow at 360px and an installer regression: uninstall left server.log behind. The uninstaller now removes its runtime log under the existing control lock when no server record exists; ordinary stop retains diagnostic logs. Narrow Overview/header layouts allow wrapping instead of clipping. Browser assertion failures now include overflowing element details. The precise Chromium overflow source was not identified by the previous log, so the responsive fix is provisional pending CI. Cache 38.
