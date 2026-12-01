@@ -148,3 +148,6 @@ html.v6-reduce .my42-segmented i,html.v6-reduce #my42-period-bar{transition:none
 .my42-chart>.ui-state{width:100%;align-self:center}.my42-list>.ui-state{margin:4px 0}.my42-list[aria-busy=true]{min-width:0}
 
 @media(max-width:420px){.my42-attendance-hero{flex-wrap:wrap}.my42-attendance-percent{max-width:100%}.my42-card :is(.my42-pill,.my42-note){overflow-wrap:anywhere;white-space:normal}.my42-identity{max-width:100%}}
+
+/* Constrain intrinsic profile sizing on narrow phones without hiding content. */
+@media(max-width:480px){#my42-home{grid-template-columns:minmax(0,1fr)}#my42-home>.my42-profile,#my42-home>.my42-grid{min-width:0;max-width:100%}.my42-banner{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.my42-identity{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;max-width:100%}.my42-avatar{width:56px;height:56px}.my42-eyebrow,.my42-identity p{white-space:normal;overflow-wrap:anywhere}.my42-profile-name{flex-wrap:wrap}.my42-banner-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr)}.my42-banner-actions :is(select,.button){width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}}

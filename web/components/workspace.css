@@ -77,3 +77,5 @@
 @media(min-width:851px){#overview>header #my42-search-button{display:none}}
 
 @media(max-width:420px){#overview>header .header-actions{flex-wrap:wrap;max-width:100%;justify-content:flex-end}#my42-live-state{white-space:normal;overflow-wrap:anywhere;max-width:100%}#overview>header .my42-wordmark{min-width:0}}
+
+@media(max-width:480px){.my42-heat-scroll{min-width:0;max-width:100%}.my42-heat-footer,.my42-heat-selected{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;max-width:100%;min-width:0}.my42-heat-legend{flex-wrap:wrap;min-width:0;max-width:100%}.my42-heat-selected .button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}.my42-heat-footer>span,.my42-heat-selected>span{overflow-wrap:anywhere;min-width:0}}

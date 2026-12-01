@@ -66,6 +66,7 @@ try{
   await page.locator('#v5-private').uncheck();
   await page.evaluate(()=>location.hash='#/overview');
   await page.locator('#my42-home').waitFor({state:'visible'});
+  await page.locator('#my42-name').filter({hasText:'Smoke Student'}).waitFor({state:'visible'});
   for(const width of [360,390,768,1024,1280,1440,1920]){
     await page.setViewportSize({width,height:900});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

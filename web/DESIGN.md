@@ -98,3 +98,7 @@ GitHub Actions run [46693543093](https://github.com/mrcholer/my-xattendo/actions
 ### Expanded CI findings
 
 Run 46693944153 passed Firefox and the static frontend suite but reported Chromium document overflow at 360px and an installer regression: uninstall left server.log behind. The uninstaller now removes its runtime log under the existing control lock when no server record exists; ordinary stop retains diagnostic logs. Narrow Overview/header layouts allow wrapping instead of clipping. Browser assertion failures now include overflowing element details. The precise Chromium overflow source was not identified by the previous log, so the responsive fix is provisional pending CI. Cache 38.
+
+### Narrow profile and heatmap follow-up
+
+CI run 46695456986 verified all 119 offline tests and Firefox. Chromium still overflowed at 360px; its diagnostic output identified profile eyebrow, button, heat legend and heat action elements. Narrow profile uses bounded grid tracks, full-width action controls and smaller avatar; heat legend and selected-day actions wrap in bounded tracks while the heatmap remains independently scrollable. No global horizontal clipping was introduced. Cache 39. Awaiting Chromium verification.
