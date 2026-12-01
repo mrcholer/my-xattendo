@@ -56,6 +56,28 @@ try{
     await page.locator('#theme').selectOption(theme);
     const expected = theme === 'system' ? await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : theme;
     assert.equal(await page.locator('html').getAttribute('data-theme'),expected);
+
+  // Check resolved theme tokens against the three standard opaque surfaces.
+  const contrast=await page.evaluate(()=>{
+    const style=getComputedStyle(document.documentElement);
+    const luminance=value=>{
+      const hex=value.trim().replace(/^#/,'');
+      if(!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex))throw Error('Expected hex color: '+value);
+      const full=hex.length===3?[...hex].map(c=>c+c).join(''):hex;
+      return [0,2,4].map(i=>parseInt(full.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    };
+    const failures=[];
+    for(const fg of ['--ink','--secondary','--muted','--logged','--recorded','--locked','--error']){
+      for(const bg of ['--page','--surface','--card']){
+        const a=luminance(style.getPropertyValue(fg)),b=luminance(style.getPropertyValue(bg));
+        const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+        if(ratio<4.5)failures.push({fg,bg,ratio:Number(ratio.toFixed(2))});
+      }
+    }
+    return failures;
+  });
+  assert.deepEqual(contrast,[],'Default theme token contrast: '+theme);
+
   }
   await page.locator('#v5-private').check();
   await page.evaluate(()=>location.hash='#/calendar');

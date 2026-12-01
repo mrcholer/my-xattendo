@@ -106,3 +106,7 @@ CI run 46695456986 verified all 119 offline tests and Firefox. Chromium still ov
 ### Post-merge follow-up
 
 Run 46696412018 passed all jobs, but run 46697462739 reproduced intermittent Chromium overflow on an unnamed action anchor. Bound narrow Overview action buttons and include text and parent identifiers in overflow diagnostics. Added mobile drawer Escape/focus-return coverage. Cache 40. Verification pending; contrast and real campus acceptance remain open.
+
+### Default theme contrast checks
+
+PR #6 merged after all three jobs passed in run 46698637607. The follow-up checks resolved default text/status tokens against page, card and surface backgrounds at WCAG AA 4.5:1 in both themes and system mode. Darkened light recorded/locked colors conservatively. This is token-level coverage, not a full WCAG audit: custom accents, gradients, charts, images, focus indicators and actual rendered combinations still require separate checks. Cache 41; new CI pending.
