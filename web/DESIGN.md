@@ -110,3 +110,7 @@ Run 46696412018 passed all jobs, but run 46697462739 reproduced intermittent Chr
 ### Default theme contrast checks
 
 PR #6 merged after all three jobs passed in run 46698637607. The follow-up checks resolved default text/status tokens against page, card and surface backgrounds at WCAG AA 4.5:1 in both themes and system mode. Darkened light recorded/locked colors conservatively. This is token-level coverage, not a full WCAG audit: custom accents, gradients, charts, images, focus indicators and actual rendered combinations still require separate checks. Cache 41; new CI pending.
+
+### Custom accent legibility
+
+Default token contrast passed in CI 46699288611. Custom accents now retain the user's chosen value but adjust the rendered accent toward black (light theme) or white (dark theme) until 4.5:1 contrast is reached on standard opaque surfaces. Theme changes recompute the adjustment. Browser tests cover white on light and black on dark. Cache 42. This does not establish contrast for every possible rendered background or WCAG compliance; CI verification pending.

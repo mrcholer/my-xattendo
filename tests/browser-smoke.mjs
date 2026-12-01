@@ -79,6 +79,21 @@ try{
   assert.deepEqual(contrast,[],'Default theme token contrast: '+theme);
 
   }
+  await page.locator('#theme').selectOption('light');
+  await page.evaluate(()=>location.hash='#/customize');
+  await page.locator('#my42-use-accent').check();
+  await page.locator('#my42-custom-accent').fill('#ffffff');
+  assert.notEqual(await page.locator('html').evaluate(e=>e.style.getPropertyValue('--studio-accent')),'#ffffff');
+  assert.equal(await page.locator('#my42-custom-accent').inputValue(),'#ffffff');
+  await page.evaluate(()=>location.hash='#/settings');
+  await page.locator('#theme').selectOption('dark');
+  await page.waitForFunction(()=>document.documentElement.style.getPropertyValue('--studio-accent')==='#ffffff');
+  await page.evaluate(()=>location.hash='#/customize');
+  await page.locator('#my42-custom-accent').fill('#000000');
+  assert.notEqual(await page.locator('html').evaluate(e=>e.style.getPropertyValue('--studio-accent')),'#000000');
+  await page.locator('#my42-use-accent').uncheck();
+  await page.evaluate(()=>location.hash='#/settings');
+  await page.locator('#theme').selectOption('system');
   await page.locator('#v5-private').check();
   await page.evaluate(()=>location.hash='#/calendar');
   await page.waitForFunction(()=>document.querySelector('#v6-calendar .v6-day'));
