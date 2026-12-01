@@ -62,3 +62,7 @@ Status: implemented = source change made; partial = scope still incomplete; unve
 ### Intentionally retained
 
 Route container #overview, legacy Attendance widgets, existing hash routes, preferences, custom theme system, all active data hooks and protocol behavior. The broad CSS cleanup is deliberately conservative because dynamically created elements and custom layouts depend on legacy selectors. The maskable SVG is a new standalone icon with an opaque background and central artwork.
+
+### Follow-up: card recovery states
+
+Shared `xattendoUI.showState` renders plain-text empty/error messages and optional Retry actions for Overview, Projects and Sessions. Loading regions expose `aria-busy`; request guards and existing abort logic are retained. This does not add polling, new requests or backend endpoints. Browser acceptance is still required.

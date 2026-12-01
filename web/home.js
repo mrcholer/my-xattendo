@@ -24,12 +24,13 @@ let account=null,active=false,profile=null,course=null,catalog=null,request=null
 const select=$('my42-cursus');
 function pill(id,label,state=''){set(id,label);$(id).dataset.state=state}
 function row(name,value,state=''){const n=el('div','','my42-row'),p=el('span',value,'my42-pill');p.dataset.state=state;n.append(el('span',name),p);return n}
-function blank(id,message){$(id).replaceChildren(el('p',message,'my42-note'))}
-function skeleton(id){const n=el('div','','my42-loading');n.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const l=el('span','','skeleton');l.style.setProperty('--w',(90-i*15)+'%');n.append(l)}$(id).replaceChildren(n)}
+function blank(id,message,retry){window.xattendoUI.showState($(id),{message,kind:retry?'error':'empty',title:retry?'Unable to load':'',retry})}
+function skeleton(id){$(id).setAttribute('aria-busy','true');const n=el('div','','my42-loading');n.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const l=el('span','','skeleton');l.style.setProperty('--w',(90-i*15)+'%');n.append(l)}$(id).replaceChildren(n)}
 function abort(){request?.abort();catalogRequest?.abort();request=catalogRequest=null}
-function clear(){resetAttendance();window.my42Projects.clear();abort();profile=catalog=course=null;lastFetch=0;signature='';select.replaceChildren(new Option('Select cursus',''));select.disabled=true;for(const id of ['my42-level','my42-wallet','my42-points','my42-validated','my42-net','my42-period','my42-locks'])set(id,'—');for(const id of ['my42-level-bar','my42-period-bar'])$(id).style.width='0%';for(const id of ['my42-project-list','my42-open-list','my42-results','my42-chart','my42-updates'])$(id).replaceChildren();set('my42-name','Your 42 profile');set('my42-login','Campus identity unavailable');set('my42-avatar','42');set('my42-profile-status','');set('my42-sync-user','Campus account');set('my42-sync-note','Waiting for attendance data.');set('my42-target',' / —');set('my42-python-note','Registration availability unknown.');$('my42-python-details').replaceChildren();$('my42-python-details').hidden=true;pill('my42-python-state','Unknown');pill('my42-sync-state','Checking');$('my42-intra-link').href='https://profile.intra.42.fr/'}
+function clear(){resetAttendance();window.my42Projects.clear();abort();profile=catalog=course=null;lastFetch=0;signature='';select.replaceChildren(new Option('Select cursus',''));select.disabled=true;for(const id of ['my42-level','my42-wallet','my42-points','my42-validated','my42-net','my42-period','my42-locks'])set(id,'—');for(const id of ['my42-level-bar','my42-period-bar'])$(id).style.width='0%';for(const id of ['my42-project-list','my42-open-list','my42-results','my42-chart','my42-updates']){$(id).replaceChildren();$(id).removeAttribute('aria-busy')}set('my42-name','Your 42 profile');set('my42-login','Campus identity unavailable');set('my42-avatar','42');set('my42-profile-status','');set('my42-sync-user','Campus account');set('my42-sync-note','Waiting for attendance data.');set('my42-target',' / —');set('my42-python-note','Registration availability unknown.');$('my42-python-details').replaceChildren();$('my42-python-details').hidden=true;pill('my42-python-state','Unknown');pill('my42-sync-state','Checking');$('my42-intra-link').href='https://profile.intra.42.fr/'}
 function isCurrent(){return !main.hidden&&main.dataset.view==='overview'&&!api.read().prefs.privacy}
 function projectRows(){
+ for(const id of ['my42-project-list','my42-results'])$(id).removeAttribute('aria-busy');
  const p=profile?.profile;
  const list=(p?.projects||[]).filter(x=>course&&x.cursus_ids?.includes(course.id));
  const current=list.filter(x=>x.validated!==true&&x.status!=='finished');
@@ -42,6 +43,7 @@ function projectRows(){
  if(!results.children.length)blank('my42-results','No completed projects available for this cursus.');
 }
 function catalogRows(){
+ $('my42-open-list').removeAttribute('aria-busy');
  window.my42Projects.render(profile,course,catalog);
  const p=profile?.profile,registered=(p?.projects||[]).filter(x=>x.cursus_ids?.includes(course?.id));
  const ids=new Set(registered.map(x=>x.project_id).filter(Number.isInteger)),slugs=new Set(registered.map(x=>x.slug).filter(Boolean));
@@ -67,7 +69,7 @@ async function loadCatalog(){
  skeleton('my42-open-list');$('my42-python-details').replaceChildren();$('my42-python-details').hidden=true;pill('my42-python-state','Checking');set('my42-python-note','Checking registration availability…');
  const ctrl=new AbortController();catalogRequest=ctrl;
  try{const data=await window.my42Live.request('catalog',{cursus:course.id},ctrl.signal);if(ctrl.signal.aborted||catalogRequest!==ctrl||!isCurrent()||data.login!==profile?.login)return;catalog=data;catalogRows()}
- catch(e){if(!ctrl.signal.aborted&&catalogRequest===ctrl&&isCurrent()){catalogRows();blank('my42-open-list',e.message)}}
+ catch(e){if(!ctrl.signal.aborted&&catalogRequest===ctrl&&isCurrent()){catalogRows();blank('my42-open-list','The project catalog could not be loaded.',loadCatalog);pill('my42-python-state','Unavailable');set('my42-python-note','Registration availability could not be checked. Retry the catalog request.')}}
  finally{if(catalogRequest===ctrl)catalogRequest=null}
 }
 function renderProfile(data){
@@ -85,9 +87,9 @@ async function loadProfile(){
  if(request||!isCurrent())return;
  skeleton('my42-project-list');skeleton('my42-results');skeleton('my42-open-list');set('my42-profile-status','Loading 42 profile…');
  const ctrl=new AbortController();request=ctrl;
- try{const data=await window.my42Live.request('profile',{refresh:false},ctrl.signal);if(ctrl.signal.aborted||request!==ctrl||!isCurrent())return;if(account&&data.login&&account!==data.login){set('my42-profile-status','Campus identity changed. Refresh attendance first.');return}renderProfile(data)}
- catch(e){if(!ctrl.signal.aborted&&request===ctrl&&isCurrent()){window.my42Projects.clear();set('my42-profile-status',e.message);for(const id of ['my42-project-list','my42-results','my42-open-list'])blank(id,'Data unavailable.')}}
- finally{if(request===ctrl){request=null;lastFetch=Date.now()}}
+ try{const data=await window.my42Live.request('profile',{refresh:false},ctrl.signal);if(ctrl.signal.aborted||request!==ctrl||!isCurrent())return;if(account&&data.login&&account!==data.login){set('my42-profile-status','Campus identity changed. Refresh attendance first.');for(const id of ['my42-project-list','my42-results','my42-open-list'])blank(id,'Refresh to verify your campus identity.',()=>api.refresh(true));return}renderProfile(data)}
+ catch(e){if(!ctrl.signal.aborted&&request===ctrl&&isCurrent()){window.my42Projects.clear();set('my42-profile-status','Unable to load your 42 profile.');for(const id of ['my42-project-list','my42-results','my42-open-list'])blank(id,'Campus data could not be loaded.',loadProfile)}}
+ finally{if(request===ctrl){request=null;lastFetch=Date.now();for(const id of ['my42-project-list','my42-results'])$(id).removeAttribute('aria-busy');if(!catalogRequest)$('my42-open-list').removeAttribute('aria-busy')}}
 }
 function attendance(s){
  const d=s.reportData,r=d?.report,period=(r?.attendance_periods||[]).find(x=>x.label==='Current period'), chartPeriod=period||(r?.attendance_periods||[]).find(x=>x.label==='Previous period');
