@@ -78,7 +78,7 @@ button, a, summary { transition: background-color .18s, color .18s, border-color
 .sidebar-bottom div { margin-top: 5px; color: var(--muted); font-size: 11px; }
 .local-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--recorded); box-shadow: 0 0 0 3px color-mix(in srgb, var(--recorded) 13%, transparent); }
 .green { color: var(--green); }
-main { margin-left: var(--sidebar-width); max-width: 1690px; padding: 0 clamp(22px, 3vw, 48px); }
+#overview { margin-left: var(--sidebar-width); max-width: 1690px; padding: 0 clamp(22px, 3vw, 48px); }
 header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; min-height: 76px; border-bottom: 1px solid var(--border); }
 .header-account { color: var(--secondary); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
 .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-left: auto; }
@@ -200,9 +200,9 @@ footer { margin-top: 24px; padding: 16px 0 28px; border-top: 1px solid var(--bor
 .session-card #session-status:not(:empty) { margin: 0 0 15px; }
 .session-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .session-actions .button { flex: 1; min-height: 42px; }
-.settings-dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 26px; color: var(--ink); }
-.settings-dialog::backdrop { background: #090a15a6; backdrop-filter: blur(4px); }
-.settings-dialog h2 { font-size: 21px; margin-bottom: 18px; }
+
+
+
 .settings-field { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 0; border-top: 1px solid var(--border); font-size: 13px; }
 .settings-field select { min-width: 120px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 8px 10px; }
 .settings-field input { width: 18px; height: 18px; margin: 0; accent-color: var(--logged); }
@@ -229,13 +229,13 @@ footer { margin-top: 24px; padding: 16px 0 28px; border-top: 1px solid var(--bor
   .space-label, .sidebar-bottom, .nav span, .repo-star { display: none; }
   .nav { padding: 8px 10px; font-size: 12px; }
   .repo-support { margin: 0 0 0 auto; padding: 8px; }
-  main { margin-left: 0; padding: 0 18px; }
+  #overview { margin-left: 0; padding: 0 18px; }
   header { min-height: 62px; }
   .toolbar { margin-top: 18px; }
 }
 @media (max-width: 480px) {
   :root { --panel-padding: 16px; --section-gap: 14px; }
-  main { padding: 0 12px; }
+  #overview { padding: 0 12px; }
   .sidebar .brand { width: 100%; margin-bottom: 6px; }
   .repo-support span { display: none; }
   .cards { grid-template-columns: 1fr; gap: 10px; }
@@ -278,8 +278,8 @@ body {font-size:13px}
 .sidebar .nav .icon {width:17px;height:17px}
 .sidebar .repo-support {margin-top:auto;border-radius:6px;padding:10px 12px}
 .sidebar-bottom {margin:8px 10px 0;padding-top:14px}
-main {margin-left:var(--sidebar-width);max-width:none;padding:0;min-width:0}
-main > header {position:sticky;top:0;z-index:20;min-height:62px;padding:10px clamp(20px,3vw,44px);background:color-mix(in srgb,var(--page) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);gap:10px}
+#overview {margin-left:var(--sidebar-width);max-width:none;padding:0;min-width:0}
+#overview > header {position:sticky;top:0;z-index:20;min-height:62px;padding:10px clamp(20px,3vw,44px);background:color-mix(in srgb,var(--page) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);gap:10px}
 .breadcrumb {display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;white-space:nowrap}
 .breadcrumb strong {color:var(--ink);font-weight:600}.breadcrumb .icon {width:13px;height:13px}
 .header-actions {gap:9px}
@@ -344,8 +344,8 @@ footer {margin-top:6px}
 #day-report:not(:has(> .period-progress:not([hidden]))) #intra-card {grid-column:7/13}
 #historical-card {grid-column:1/9;grid-row:1/3;min-height:250px}
 #day-report:not(:has(> .period-progress:not([hidden]))) #historical-card {grid-column:1/-1}
-.settings-dialog {border-radius:12px}
-.settings-dialog[open] {animation:dialog-in .18s ease-out}
+
+
 @keyframes dialog-in {from {opacity:0;transform:translateY(5px) scale(.985)}to {opacity:1;transform:none}}
 .loading-dashboard {display:none}
 #overview:has(#refresh:disabled):has(#day-report[hidden]) .loading-dashboard {display:grid}
@@ -379,7 +379,7 @@ footer {margin-top:6px}
  .sidebar .repo-support {margin:0;padding:7px;order:0}.sidebar .repo-support span {display:inline}
  .sidebar .nav {order:1;flex:1;justify-content:center;font-size:12px;padding:8px 4px;gap:7px;min-height:35px}
  .sidebar .nav.active::before {display:none}.sidebar .nav .icon {display:block;width:15px;height:15px}
- main {margin:0;padding:0}main > header {position:relative;padding:10px 16px;min-height:54px}
+ #overview {margin:0;padding:0}#overview > header {position:relative;padding:10px 16px;min-height:54px}
  .dashboard-content {padding:22px 16px 0}
 }
 @media(max-width:600px) {
@@ -439,10 +439,10 @@ footer {margin-top:6px}
 .progress, #progress { border-radius: 999px; }
 #progress { max-width: 100%; }
 .period-badge { border-radius: 999px; }
-.settings-dialog:not([open]) { display: none !important; }
-.settings-dialog[open] { display: block; }
-.settings-dialog { position: fixed; inset: 0; margin: auto; overflow: auto; }
-.settings-dialog h2 { padding-right: 32px; }
+
+
+
+
 .settings-close { position: absolute; top: 19px; right: 19px; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
 .settings-close:hover { background: var(--hover); color: var(--ink); }
 .settings-close svg { width: 17px; height: 17px; }
@@ -656,3 +656,23 @@ html:has(dialog[open]),html.ui-drawer-scroll-lock{overflow:hidden}
 .table-wrap,.my42-heat-scroll{max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--muted) var(--surface)}
 :where(.table-wrap,.my42-heat-scroll):focus-visible{outline:2px solid var(--logged);outline-offset:2px}
 @media(max-width:850px){#sidebar .my42-side-toggle,#my42-nav-toggle,#my42-search-button,#v6-bell{min-width:var(--ui-touch);min-height:var(--ui-touch)}dialog[open]{max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain}}
+
+#settings-native #settings form{display:grid;gap:12px}#settings-native h2{margin:0 0 6px}.ui-empty-state{padding:18px 12px;text-align:center;border:1px dashed var(--border);border-radius:var(--studio-radius,12px);background:var(--surface)}.ui-empty-state p{margin:0}.v5-private #v5-toasts{display:none!important}
+:root[data-theme="light"]{--muted:#616477;--secondary:#505366}
+:root[data-theme="dark"]{--muted:#aeb0bd;--secondary:#d0d1da}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){min-width:0;max-width:100%}
+:where(select){vertical-align:middle}
+@media(max-width:600px){dialog[open]{width:calc(100% - 16px);max-width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:16px}.settings-field{gap:12px;flex-wrap:wrap}.v6-actions{flex-wrap:wrap}.v6-actions .button{min-height:40px}}
+
+/* Privacy is a presentation safeguard, not an encryption boundary. */
+html.v5-private :is(.metric-value,.period-gauge,.period-totals,#locked,.analytics-value,.analytics-chart,.analytics-selected strong,.analytics-goal-values,.analytics-progress,.analytics-breakdown tbody,.v5-number,#v5-heatmap,#v5-heat-detail,#periods,.attendance-days,.goal-foot,.goal-line,.progress,.v5-timeline,#v5-event-count,.v5-planner-top,#v5-estimate-note,.v5-heatmap-card .v5-heat-footer,#v6-pages .v6-metric strong,#v6-pages .v6-insight p,#v6-pages .v6-day small,#v6-pages .table-wrap,#v6-pages .v6-chart,#v6-pages #v6-focus-time,#v6-pages #v6-calendar-detail,#v6-pages #v6-forecast-note,#v6-widgets .v6-widget-body,#v6-advanced .v6-chart){visibility:hidden!important;pointer-events:none!important;filter:none!important}
+html.v5-private :is(#v5-heatmap,#v6-calendar,.v6-miniheat,.v6-session-track,.analytics-chart){pointer-events:none!important}
+html.v5-private :is(#v6-calendar-open,#v5-heat-detail,#signed-in-account){visibility:hidden!important}
+#overview :is(.card,.v6-card,.my42-card){min-width:0}
+#overview .dashboard-content{min-width:0}
+#overview :is(.my42-title,.analytics-card-heading)>div{min-width:0;overflow-wrap:anywhere}
+#overview :is(.my42-title,.analytics-card-heading)>:is(button,select){flex-shrink:0;max-width:100%}
+#overview :is(.metric-value,.my42-attendance-time,#v6-focus-time){font-variant-numeric:tabular-nums}
+@media(max-width:390px){#overview .analytics-card-heading,#overview .my42-title{flex-wrap:wrap;gap:8px}#overview .v6-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#overview .v6-metric{padding:10px}#overview .v6-metric strong{font-size:19px;overflow-wrap:anywhere}#overview .v6-card{padding:14px}#overview .v6-calendar{min-width:0;gap:3px}#overview .v6-day{min-width:0;padding:4px}}
+
+html.v5-private :is(#my42-ws-diagnostics,#v6-offline-meta,#v6-offline-rows,#v6-focus-progress){visibility:hidden!important}html.v5-private #v6-calendar{pointer-events:auto!important}html.v5-private #v6-calendar .v6-day{pointer-events:none}html.v5-private #v6-calendar .v6-day:focus-visible{outline:none}

@@ -1,5 +1,5 @@
 /* My 42 — profile-first campus dashboard */
-:root[data-theme="dark"]{--page:#101114;--surface:#151619;--card:#1c1e22;--border:#34363d;--hover:#292b31;--secondary:#d0d1da;--muted:#a0a3af;--accent-soft:#302b43;--selected:#292730;--hero-glow:#282331}
+:root[data-theme="dark"]{--page:#101114;--surface:#151619;--card:#1c1e22;--border:#34363d;--hover:#292b31;--secondary:#d0d1da;--muted:#aeb0bd;--accent-soft:#302b43;--selected:#292730;--hero-glow:#282331}
 :root{--panel-radius:12px;--sidebar-width:218px}
 #my42-home{display:grid;gap:14px;margin-bottom:22px;min-width:0}
 #overview[data-view=overview] .dashboard-content{max-width:1700px;padding-top:18px}
@@ -11,7 +11,7 @@
 .my42-avatar{display:grid;place-items:center;flex:none;width:112px;height:112px;border:2px solid #ffffff65;border-radius:20px;background:#34343c;color:white;font-weight:800;font-size:36px;overflow:hidden}
 .my42-avatar img{width:100%;height:100%;object-fit:cover}
 .my42-eyebrow{font-size:10px;letter-spacing:.15em;color:#c9c8d6;font-weight:700}
-.my42-identity h1{font-size:clamp(24px,3vw,38px);line-height:1.2;letter-spacing:-.035em;margin:5px 0;overflow-wrap:anywhere}
+.my42-identity h2{font-size:clamp(24px,3vw,38px);line-height:1.2;letter-spacing:-.035em;margin:5px 0;overflow-wrap:anywhere}
 .my42-identity p{margin:0;color:#d2d3dd;font-size:14px}
 .my42-banner-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #my42-cursus{max-width:100%;border:1px solid #ffffff35;color:#fafafa;background:#303139;border-radius:8px;padding:9px 12px}

@@ -19,3 +19,46 @@ The browser frontend is native HTML, CSS and JavaScript. No bundler, runtime dep
 6. Check offline shell update, opt-in snapshot and installability. Check screen reader headings and labels, contrast, reduced motion and keyboard-only interactions.
 
 The existing overview-current.svg is an illustration, not a captured browser screenshot. Do not claim visual regression tests passed until real browser tests have run.
+
+## UI audit checklist
+
+Status: implemented = source change made; partial = scope still incomplete; unverified = runtime or visual test required. None of these labels imply browser acceptance.
+
+| Original issue | Before → after / remaining |
+| --- | --- |
+| A1–A3 | Stale repository/version/release labels → correct repository, version-neutral UI, explicit upstream releases. |
+| A4–A5 | Mixed brand/static default title and breadcrumb → My 42, route titles and breadcrumbs. |
+| B1 | Header inside main → header outside a single main; route shell and section hooks retained, project and command dialogs outside main. Footer retained inside content to preserve route visibility. |
+| B2 | Profile and route headings competed → profile heading uses h2; detailed hierarchy still needs screen-reader verification. |
+| B3–B5 | Added skip link, noscript fallback, route focus, icon labels; retained existing menu dismissal and improved focus behavior. |
+| B6 | Native modal focus handling, backdrop dismissal and scroll locking added; browser verification required. |
+| B7 | SVG viewBox normalized; common flame sprite extracted; other icon deduplication partial. |
+| B8 | Labelled static tables and scroll regions; dynamically generated tables need runtime review. |
+| B9 | System theme, dynamic theme-color, color-scheme metadata and reduced-motion styles. |
+| B10 | Muted-text tokens improved; complete WCAG AA contrast measurement not performed. |
+| C1–C2 | Removed redundant settings modal, retained preference controls, reduced duplicate header actions; full settings category rearrangement and appearance-control consolidation partial. |
+| C3 | Attendance and settings sub-navigation improved; sidebar primary links retained. |
+| C4 | Legacy attendance blocks retained because they are used on Attendance; no speculative deletion. |
+| C5 | Shared empty-state styling and privacy states added; complete card-by-card retry/error state coverage partial. |
+| D1 | Scripts deferred in existing order except early theme bootstrap; CSS preload added; only known obsolete dialog rules removed, broader unused CSS audit partial. |
+| D2 | Shared spacing/motion/touch tokens and this document added; deeper token migration partial. |
+| D3–D4 | Daily progress segments and attendance skeletons generated; existing ARIA and skeleton hooks retained. |
+| D5–D6 | Cache bumped, manifest branding, Apple touch icon and dedicated maskable SVG added. Static server allowlist extended only for this new asset. Installability unverified. |
+| E1–E4 | Layout and header refinements, responsive cards, navigation and heatmap scrolling improved; full visual testing unverified. |
+| E5 | Existing password controls retained; keyboard import and responsive forms improved; full validation and secret-display review partial. |
+| E6 | Notification, report, calendar tooltip, diagnostic and offline privacy presentation improved. Privacy is not encryption; complete masking audit unverified. |
+| E7–E8 | Responsive and theme CSS changes made; all target widths, Firefox/Chrome and light/dark/system visual tests unverified. |
+| E9 | Tabular timer digits added; complete number/date formatting consolidation partial. |
+| F | Existing backend logic, protocol, timer, routes, integrations and dependencies retained; end-to-end regression testing required. |
+
+### Static checks performed
+
+- Syntax parsed all 22 JavaScript files (including the service worker).
+- No duplicate IDs in the document; a single main element.
+- No missing literal ID references in the checked modules other than the existing preview-only analytics-demo-data hook.
+- All local HTML, manifest and service worker asset paths exist in the repository; required assets are in the shell cache list.
+- No test execution claimed: Git clone failed in the execution environment because github.com could not be resolved. Run the campus acceptance checks above before merging.
+
+### Intentionally retained
+
+Route container #overview, legacy Attendance widgets, existing hash routes, preferences, custom theme system, all active data hooks and protocol behavior. The broad CSS cleanup is deliberately conservative because dynamically created elements and custom layouts depend on legacy selectors. The maskable SVG is a new standalone icon with an opaque background and central artwork.
