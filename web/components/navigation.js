@@ -38,7 +38,7 @@
     main.querySelector('.section-kicker').textContent = section;
     document.title = title + ' · My 42';
     const subnav=document.getElementById('my42-subnav');
-    const groups=[['attendance','focus'],['analytics','calendar','reports','insights'],['sessions','history'],['settings','notifications','customize','system']];
+    const groups=[['attendance','analytics','calendar','reports','insights','focus'],['sessions','history'],['settings','notifications','customize','system']];
     const group=groups.find(g=>g.includes(view));
     subnav.replaceChildren();subnav.hidden=!group;
     if(group)for(const id of group){const a=document.createElement('a');a.href='#/'+id;a.textContent=({attendance:'Daily attendance',focus:'Focus',analytics:'Analytics',calendar:'Calendar',reports:'Reports',insights:'Forecast',sessions:'Sessions',history:'Lock history',settings:'Preferences',notifications:'Notifications',customize:'Appearance',system:'Diagnostics'})[id];if(id===view)a.setAttribute('aria-current','page');subnav.append(a)}
@@ -46,7 +46,7 @@
       const groups={history:'sessions',calendar:'analytics',reports:'analytics',insights:'analytics',notifications:'settings',customize:'settings',system:'settings',focus:'attendance'};
       const active = link.dataset.view === (groups[view]||view);
       link.classList.toggle('active', active);
-      if (active) link.setAttribute('aria-current', 'page');
+      if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
     if (previous !== undefined) {

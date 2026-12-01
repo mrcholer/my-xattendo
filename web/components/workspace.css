@@ -70,3 +70,6 @@
 @media(max-width:900px){.my42-grid>.my42-projects{grid-column:1/-1;grid-row:auto}.my42-heat-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.my42-grid>.my42-card{grid-column:1;grid-row:auto}.my42-heat-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.my42-heat-stats>div,.my42-project-stats>div{padding:8px}.my42-project-row{gap:6px}.my42-project-row .my42-pill{white-space:normal;text-align:center}.my42-project-description strong{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#sidebar,#overview,#sidebar *,.my42-menu,.my42-project-dialog{transition:none!important;animation:none!important}}
+
+#overview>header .header-actions{min-width:0}#my42-live-state{flex-shrink:0}#my42-account-menu summary{min-height:40px}#my42-heat-grid button:focus-visible{outline-offset:1px}.my42-heat-stats>div{min-width:0}.my42-project-description{min-width:0;overflow-wrap:anywhere}
+@media(max-width:420px){#overview>header .header-actions{gap:4px}#overview>header .my42-wordmark{font-size:16px}.my42-menu{right:0;min-width:180px;max-width:calc(100vw - 28px)}}

@@ -24,3 +24,6 @@
 @media(min-width:1051px){#overview[data-view=attendance] #day-report>.attendance{grid-row:3}#overview[data-view=attendance] #day-report>.notes{grid-row:4}}
 
 #my42-live-state{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#my42-live-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}#my42-live-state[data-state=live]{color:var(--recorded);border-color:var(--border)}#my42-live-state[data-state=connecting]{color:var(--muted)}#my42-live-state[data-state=fallback]{color:var(--locked)}
+
+.my42-subnav{overflow-x:auto;scrollbar-width:thin;max-width:100%}.my42-subnav a{flex:none;min-height:36px;display:inline-flex;align-items:center;white-space:nowrap}
+@media(max-width:850px){.my42-subnav{flex-wrap:nowrap}.my42-subnav a{min-height:40px}}

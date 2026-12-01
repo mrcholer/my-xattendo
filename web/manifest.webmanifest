@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Xattendo Attendance Dashboard",
-  "short_name": "Xattendo",
+  "name": "My 42 Attendance",
+  "short_name": "My 42",
   "description": "Local campus attendance dashboard",
   "start_url": "/#/overview",
   "scope": "/",
