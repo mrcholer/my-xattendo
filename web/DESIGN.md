@@ -86,3 +86,7 @@ Derived widgets reuse the same empty-state markup as Overview and Campus pages (
 ### Continuous validation
 
 The Frontend checks workflow runs `make test-ui` on pushes to main and ui-audit-fix, pull requests to main, and manual dispatch. It uses Python 3.12 and Node 22, needs no campus credentials, and has read-only repository permissions. It does not exercise the backend or replace browser acceptance tests. Review its actual result before merging.
+
+### Browser smoke validation
+
+CI additionally serves the static frontend on localhost and runs Chromium via Playwright (test-only dependency). The fixture intercepts WebSocket and API requests and blocks external network traffic. It checks startup, route navigation, theme selection, calendar privacy labels, viewport overflow and command dialog keyboard behavior. Synthetic responses do not validate real campus services, backend calculations or integrations. Firefox and real campus acceptance remain separate. The first browser result must be reviewed before claiming a pass.
