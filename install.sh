@@ -41,6 +41,13 @@ if browser not in ('auto', 'firefox', 'chrome', 'brave'):
     sys.exit('ATTENDO_BROWSER must be auto, firefox, chrome, or brave.')
 if action == '--uninstall':
     subprocess.run([python, str(Path(project) / 'server_control.py'), 'stop'], check=True)
+    from server_control import state_directory
+    import fcntl
+    state = state_directory()
+    with (state / 'control.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not (state / 'server.json').exists():
+            (state / 'server.log').unlink(missing_ok=True)
     target.unlink(missing_ok=True)
     command.unlink(missing_ok=True)
     print(f'Removed autostart: {target}')

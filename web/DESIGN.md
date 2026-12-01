@@ -78,3 +78,27 @@ Overview fetch timestamps, notification times, Focus estimated finish, diagnosti
 ### Follow-up: startup dependency correction
 
 The original synchronous body scripts ran before the deferred app.js. Deferring all body scripts while leaving app.js in the head changed that order and could cause app.js to call my42Live.start before live.js initialized. app.js now runs last, after all deferred components. Removed its duplicate sidebar active-link handler so navigation.js is the single route presentation owner. The static bootstrap test asserts app.js is last. Runtime acceptance still required.
+
+### Follow-up: shared state styles and privacy navigation
+
+Derived widgets reuse the same empty-state markup as Overview and Campus pages (with an equivalent early-bootstrap fallback). Removed redundant empty-state styling, a duplicate narrow-header declaration, and conflicting calendar pointer/focus overrides. Calendar hours and tooltips remain redacted in privacy mode; ordinary date navigation remains keyboard accessible. Shared error states clear an active skeleton before displaying recovery controls. Cache version 37. This is targeted cleanup, not a complete unused-CSS elimination. Runtime verification remains pending.
+
+### Continuous validation
+
+The Frontend checks workflow runs `make test-ui` on pushes to main and ui-audit-fix, pull requests to main, and manual dispatch. It uses Python 3.12 and Node 22, needs no campus credentials, and has read-only repository permissions. It does not exercise the backend or replace browser acceptance tests. Review its actual result before merging.
+
+### Browser smoke validation
+
+CI additionally serves the static frontend on localhost and runs Chromium via Playwright (test-only dependency). The fixture intercepts WebSocket and API requests and blocks external network traffic. It checks startup, route navigation, theme selection, calendar privacy labels, viewport overflow and command dialog keyboard behavior. Synthetic responses do not validate real campus services, backend calculations or integrations. Firefox and real campus acceptance remain separate. The first browser result must be reviewed before claiming a pass.
+
+### Verified Chromium baseline and expanded CI
+
+GitHub Actions run [46693543093](https://github.com/mrcholer/my-xattendo/actions/runs/46693543093) passed all six static checks and the synthetic Chromium smoke test at commit 2206a458. The browser log confirms fourteen routes and seven Overview viewport widths, with no captured runtime errors. The next workflow adds Firefox as an independent matrix job and runs the existing offline Python regression suite in addition to frontend checks. Theme checks now assert the actual requested theme, including the system preference. These expanded checks must pass before claiming cross-browser or backend regression coverage. Real campus acceptance and exhaustive accessibility/contrast testing remain manual.
+
+### Expanded CI findings
+
+Run 46693944153 passed Firefox and the static frontend suite but reported Chromium document overflow at 360px and an installer regression: uninstall left server.log behind. The uninstaller now removes its runtime log under the existing control lock when no server record exists; ordinary stop retains diagnostic logs. Narrow Overview/header layouts allow wrapping instead of clipping. Browser assertion failures now include overflowing element details. The precise Chromium overflow source was not identified by the previous log, so the responsive fix is provisional pending CI. Cache 38.
+
+### Narrow profile and heatmap follow-up
+
+CI run 46695456986 verified all 119 offline tests and Firefox. Chromium still overflowed at 360px; its diagnostic output identified profile eyebrow, button, heat legend and heat action elements. Narrow profile uses bounded grid tracks, full-width action controls and smaller avatar; heat legend and selected-day actions wrap in bounded tracks while the heatmap remains independently scrollable. No global horizontal clipping was introduced. Cache 39. Awaiting Chromium verification.
