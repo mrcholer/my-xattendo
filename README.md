@@ -45,7 +45,7 @@ The interface supports dark, light and system themes, a collapsible sidebar, **C
 
 ## Dashboard preview
 
-![Current My 42 Overview layout](docs/screenshots/overview-current.svg)
+![Illustration of the My 42 Overview layout (not a live screenshot)](docs/screenshots/overview-current.svg)
 
 *Current source-based layout illustration with fictional demo values. This is not a live browser screenshot or actual student information.*
 
@@ -81,7 +81,7 @@ These images show the earlier Xattendo interface, before the current workspace r
 No Node.js build step is required. Installation is user-local.
 
 ```bash
-git clone git@github.com:mrcholer/my-xattendo.git
+git clone https://github.com/mrcholer/my-xattendo.git
 cd my-xattendo
 make install
 ```
@@ -265,7 +265,7 @@ The frontend uses native HTML, CSS and JavaScript. The Python server binds to th
 | Old interface after updating | Run `make` from the My 42 repository and hard-refresh the browser. |
 | Profile or avatar unavailable | Test the API connection in Settings and refresh. A fallback avatar is shown when the image cannot load. |
 | Projects missing | Verify the selected cursus and the API application's permissions. |
-| Project catalog request fails | Retry later; V9 uses smaller pages to reduce response sizes. |
+| Project catalog request fails | Retry later; project catalog requests use smaller pages to reduce response sizes. |
 | Current period unavailable | Attendo may not have opened a current period. Inspect previous records in Analytics. |
 | Missing lock records | Run the collector on each workstation used. Unavailable historical records cannot be reconstructed. |
 
