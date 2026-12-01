@@ -1,19 +1,3 @@
-const navigation = [...document.querySelectorAll('#sidebar .my42-side-link[data-view]')];
-function activateSection(hash) {
-  const selected = navigation.find(link => link.hash === hash) || navigation[0];
-  for (const link of navigation) {
-    const active = link === selected;
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  }
-}
-for (const link of navigation) {
-  link.addEventListener('click', () => activateSection(link.hash));
-}
-window.addEventListener('hashchange', () => activateSection(window.location.hash));
-activateSection(window.location.hash);
-
 const $ = id => document.getElementById(id);
 const zone = 'Africa/Casablanca';
 const campusDateFormat = new Intl.DateTimeFormat('en-CA', {timeZone: zone, year:'numeric', month:'2-digit', day:'2-digit'});
@@ -75,7 +59,7 @@ const dayReports = new Map();
 // At 35 minutes past a full hour, attendance rounds up to the next hour.
 const attendanceRoundingOffsetSeconds = (60 - 35) * 60;
 const duration = value => value == null ? '—' : `${Math.floor(value / 3600)}h ${String(Math.floor(value % 3600 / 60)).padStart(2,'0')}m`;
-const clock = value => new Intl.DateTimeFormat('en-GB', {timeZone:zone,hour:'2-digit',minute:'2-digit'}).format(new Date(value));
+const clock = value => new Intl.DateTimeFormat('en-GB', {timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value));
 function updateGoal(report) {
   const target = report?.attendance_goal?.daily_seconds;
   const logged = report?.logged_seconds;
@@ -372,7 +356,7 @@ function renderAttendance(data) {
 function renderAttendanceDays(period, expandedDays, data) {
   const container = document.createElement('div');
   container.className = 'attendance-days';
-  const dateFormat = new Intl.DateTimeFormat('en-US', {day:'numeric', month:'short', timeZone:'UTC'});
+  const dateFormat = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', timeZone:'UTC'});
   const days = [...period.days].sort((a, b) => b.date.localeCompare(a.date));
   for (const day of days) {
     const details = document.createElement('details');

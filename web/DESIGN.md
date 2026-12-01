@@ -74,3 +74,7 @@ Appearance now groups preset accent, custom override, card radius, density, text
 ### Follow-up: date and number presentation
 
 Overview fetch timestamps, notification times, Focus estimated finish, diagnostics and offline snapshot timestamps use the campus timezone (`Africa/Casablanca`) and 24-hour English formatting. Calendar dates remain UTC date-only values; attendance calculations, stored dates and elapsed-duration logic are unchanged. Analytics date labels use day-first English formatting. Numeric display regions use tabular digits. Static source checks are not a substitute for browser tests.
+
+### Follow-up: startup dependency correction
+
+The original synchronous body scripts ran before the deferred app.js. Deferring all body scripts while leaving app.js in the head changed that order and could cause app.js to call my42Live.start before live.js initialized. app.js now runs last, after all deferred components. Removed its duplicate sidebar active-link handler so navigation.js is the single route presentation owner. The static bootstrap test asserts app.js is last. Runtime acceptance still required.

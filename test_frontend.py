@@ -65,6 +65,9 @@ class FrontendTests(unittest.TestCase):
         self.assertEqual(self.markup.scripts[0], ("/theme.js", False))
         self.assertTrue(all(defer for _, defer in self.markup.scripts[1:]))
         paths = [path for path, _ in self.markup.scripts]
+        self.assertEqual(paths[-1], "/app.js")
+        self.assertLess(paths.index("/components/preferences.js"), paths.index("/components/tools.js"))
+        self.assertLess(paths.index("/components/live.js"), paths.index("/app.js"))
         self.assertLess(paths.index("/ui.js"), paths.index("/home.js"))
         self.assertLess(paths.index("/ui.js"), paths.index("/campus.js"))
 
