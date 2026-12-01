@@ -13,7 +13,7 @@ const rows=()=>read().records.filter(([d,h])=>dateOK(d)&&finite(h)).sort((a,b)=>
 const data=()=>read().analyticsData||read().reportData;
 function metric(label,value){const n=el('div','v6-metric');n.append(el('span','v5-muted',label),el('strong','',value));return n}
 function metrics(id,items){$(id).replaceChildren(...items.map(([l,v])=>metric(l,v)))}
-function blank(parent,message){const state=el('div','ui-empty-state');state.append(el('p','v5-muted v6-empty',message));parent.replaceChildren(state)}
+function blank(parent,message){if(window.xattendoUI?.showState){window.xattendoUI.showState(parent,{message});return}const state=el('div','ui-state ui-state-empty'),body=el('div','ui-state-copy');body.append(el('p','ui-state-detail',message));state.append(body);parent.replaceChildren(state)}
 function download(name,body,type){const url=URL.createObjectURL(new Blob([body],{type})),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function announce(title,detail){if(main.hidden||read().prefs.privacy)return;notifications.unshift({title,detail,at:Date.now(),read:false});notifications=notifications.slice(0,50);renderNotifications()}
 window.addEventListener('my42:milestone',e=>{const d=e.detail;if(d?.title&&d?.detail)announce(d.title,d.detail)});

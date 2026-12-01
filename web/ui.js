@@ -52,6 +52,7 @@ const busyNodes=new Map();
 function setSkeleton(target,kind,on){if(!target)return;const existing=busyNodes.get(target);if(on){if(existing)return;const sk=skeleton(kind);target.before(sk);target.classList.add('v73-loading-target');target.setAttribute('aria-busy','true');busyNodes.set(target,sk)}else if(existing){existing.remove();target.classList.remove('v73-loading-target');target.removeAttribute('aria-busy');busyNodes.delete(target)}}
 function showState(target,{message,title='',kind='empty',retry}={}){
  if(!target)return;
+ if(busyNodes.has(target))setSkeleton(target,'',false);
  target.removeAttribute('aria-busy');
  const panel=node('div','ui-state ui-state-'+kind),body=node('div','ui-state-copy');
  if(title){const heading=node('strong','ui-state-title');heading.textContent=title;body.append(heading)}

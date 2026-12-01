@@ -78,3 +78,7 @@ Overview fetch timestamps, notification times, Focus estimated finish, diagnosti
 ### Follow-up: startup dependency correction
 
 The original synchronous body scripts ran before the deferred app.js. Deferring all body scripts while leaving app.js in the head changed that order and could cause app.js to call my42Live.start before live.js initialized. app.js now runs last, after all deferred components. Removed its duplicate sidebar active-link handler so navigation.js is the single route presentation owner. The static bootstrap test asserts app.js is last. Runtime acceptance still required.
+
+### Follow-up: shared state styles and privacy navigation
+
+Derived widgets reuse the same empty-state markup as Overview and Campus pages (with an equivalent early-bootstrap fallback). Removed redundant empty-state styling, a duplicate narrow-header declaration, and conflicting calendar pointer/focus overrides. Calendar hours and tooltips remain redacted in privacy mode; ordinary date navigation remains keyboard accessible. Shared error states clear an active skeleton before displaying recovery controls. Cache version 37. This is targeted cleanup, not a complete unused-CSS elimination. Runtime verification remains pending.
